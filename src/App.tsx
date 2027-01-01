@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, MotionConfig, MotionGlobalConfig } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Download, Check } from 'lucide-react';
-import { toPng } from 'html-to-image';
+import { toPng, toJpeg } from 'html-to-image';
+import { jsPDF } from 'jspdf';
 import {
   DEFAULT_NAMES,
   SLIDES_META,
@@ -10,13 +11,12 @@ import {
   type ParticipantNames,
 } from './data/wrappedData';
 import type { ParsedChat } from './lib/chatParser';
-import { computeWrappedData, type WrapScope, type WrappedData } from './lib/wrappedStats';
-import { decodeWrappedFromHash } from './lib/shareCodec';
+import { computeWrappedData, type WrapScope } from './lib/wrappedStats';
 import { HomeScreen } from './components/HomeScreen';
 import { SlideChrome } from './components/SlideChrome';
 import { CustomizeModal } from './components/CustomizeModal';
 import { SlideOverview } from './components/SlideOverview';
-import { ShareModal } from './components/ShareModal';
+import { StaticExportContext } from './components/CountUp';
 
 import { Slide01Cover } from './slides/Slide01Cover';
 import { Slide02TotalMessages } from './slides/Slide02TotalMessages';
@@ -77,7 +77,6 @@ const SLIDE_VARIANTS = {
 export default function App() {
   const [mode, setMode] = useState<'home' | 'story'>(getInitialMode);
   const [uploadedChat, setUploadedChat] = useState<ParsedChat | null>(null);
-  const [sharedData, setSharedData] = useState<WrappedData | null>(null);
   const [scope, setScope] = useState<WrapScope>('all');
   const [youSender, setYouSender] = useState<string>('');
   const [themSender, setThemSender] = useState<string | undefined>(undefined);
@@ -90,41 +89,19 @@ export default function App() {
   const [progress, setProgress] = useState(1);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState<{ current: number; total: number } | null>(null);
+  const [exportSlideIndex, setExportSlideIndex] = useState<number | null>(null);
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'shared'>('idle');
   const [toast, setToast] = useState<string | null>(null);
 
   const cardRef = useRef<HTMLDivElement>(null);
+  const pdfStageRef = useRef<HTMLDivElement>(null);
+  const cachedPdfRef = useRef<{ key: string; blob: Blob; fileName: string } | null>(null);
   const pointerStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const wheelLockRef = useRef<number>(0);
 
-  // Decode shared #w=... link fragment locally on load (never touches any server)
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.location.hash.startsWith('#w=')) {
-      return;
-    }
-    void decodeWrappedFromHash(window.location.hash).then((decoded) => {
-      if (decoded) {
-        setSharedData(decoded);
-        setUploadedChat(null);
-        setDisplayNamesOverride(null);
-        setCurrentIndex(0);
-        setDirection(1);
-        setIsPlaying(false);
-        setProgress(1);
-        setMode('story');
-      }
-    });
-  }, []);
-
   const wrappedData = useMemo(() => {
-    if (sharedData) {
-      if (displayNamesOverride) {
-        return { ...sharedData, names: displayNamesOverride };
-      }
-      return sharedData;
-    }
     if (uploadedChat && youSender) {
       const computed = computeWrappedData(uploadedChat, scope, youSender, themSender);
       if (displayNamesOverride) {
@@ -133,10 +110,10 @@ export default function App() {
       return computed;
     }
     return buildDemoWrappedData(demoNames);
-  }, [sharedData, uploadedChat, scope, youSender, themSender, displayNamesOverride, demoNames]);
+  }, [uploadedChat, scope, youSender, themSender, displayNamesOverride, demoNames]);
 
   const currentSlide = SLIDES_META[currentIndex];
-  const isModalOpen = customizeOpen || overviewOpen || shareOpen;
+  const isModalOpen = customizeOpen || overviewOpen;
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -152,7 +129,7 @@ export default function App() {
       selectedYou: string,
       selectedThem?: string
     ) => {
-      setSharedData(null);
+      cachedPdfRef.current = null;
       setUploadedChat(chat);
       setScope(selectedScope);
       setYouSender(selectedYou);
@@ -169,8 +146,6 @@ export default function App() {
 
   const handleGoHome = useCallback(() => {
     setIsPlaying(false);
-    setShareOpen(false);
-    setSharedData(null);
     setMode('home');
     const url = new URL(window.location.href);
     url.searchParams.delete('slide');
@@ -217,7 +192,8 @@ export default function App() {
 
   const handleSaveNames = useCallback(
     (nextNames: ParticipantNames) => {
-      if (uploadedChat || sharedData) {
+      cachedPdfRef.current = null;
+      if (uploadedChat) {
         setDisplayNamesOverride(nextNames);
       } else {
         setDemoNames(nextNames);
@@ -270,7 +246,6 @@ export default function App() {
         if (e.key === 'Escape') {
           setCustomizeOpen(false);
           setOverviewOpen(false);
-          setShareOpen(false);
         }
         return;
       }
@@ -336,11 +311,123 @@ export default function App() {
     }
   }, [captureSlidePng, currentSlide.slug, isExporting, showToast, wrappedData.scopeLabel]);
 
-  // Open the share-link modal so users can share this exact 14-card Wrapped via a serverless #w= link
-  const handleShare = useCallback(() => {
-    setShareState('idle');
-    setShareOpen(true);
-  }, []);
+  const buildFullPdf = useCallback(async (): Promise<{ blob: Blob; fileName: string } | null> => {
+    const cacheKey = `${wrappedData.scopeLabel}-${wrappedData.names.you}-${wrappedData.names.them}-${wrappedData.total.total}`;
+    if (cachedPdfRef.current && cachedPdfRef.current.key === cacheKey) {
+      return { blob: cachedPdfRef.current.blob, fileName: cachedPdfRef.current.fileName };
+    }
+
+    const totalSlides = SLIDES_META.length;
+    setPdfProgress({ current: 0, total: totalSlides });
+    const prevSkipAnimations = MotionGlobalConfig.skipAnimations;
+    MotionGlobalConfig.skipAnimations = true;
+
+    try {
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [108, 192],
+        compress: true,
+      });
+
+      const waitFrame = () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+        );
+
+      for (let i = 0; i < totalSlides; i++) {
+        setExportSlideIndex(i);
+        setPdfProgress({ current: i + 1, total: totalSlides });
+        await waitFrame();
+        // Give fonts/SVGs/gradients a brief paint settle tick
+        await new Promise((r) => window.setTimeout(r, 80));
+
+        const stageNode = pdfStageRef.current;
+        if (!stageNode) throw new Error('Export stage unavailable');
+
+        const opts = {
+          cacheBust: true,
+          pixelRatio: 2,
+          quality: 0.92,
+          backgroundColor: '#171323',
+          filter: (el: HTMLElement) => {
+            if (el instanceof HTMLElement && el.classList.contains('no-export')) {
+              return false;
+            }
+            return true;
+          },
+        };
+
+        let jpegData: string;
+        try {
+          jpegData = await toJpeg(stageNode, opts);
+        } catch {
+          jpegData = await toJpeg(stageNode, { ...opts, skipFonts: true });
+        }
+
+        if (i > 0) pdf.addPage([108, 192], 'portrait');
+        pdf.addImage(jpegData, 'JPEG', 0, 0, 108, 192, undefined, 'FAST');
+      }
+
+      const safeScope = wrappedData.scopeLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const safeName = wrappedData.names.them.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 20);
+      const fileName = `wapwrapped-${safeScope}-${safeName || 'chat'}.pdf`;
+      const blob = pdf.output('blob');
+      cachedPdfRef.current = { key: cacheKey, blob, fileName };
+      return { blob, fileName };
+    } catch {
+      showToast('Could not generate PDF — try again');
+      return null;
+    } finally {
+      MotionGlobalConfig.skipAnimations = prevSkipAnimations;
+      setExportSlideIndex(null);
+      setPdfProgress(null);
+    }
+  }, [showToast, wrappedData]);
+
+  const handleDownloadPdf = useCallback(async () => {
+    if (pdfProgress !== null) return;
+    const result = await buildFullPdf();
+    if (!result) return;
+    const url = URL.createObjectURL(result.blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = result.fileName;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('Full 14-page PDF downloaded!');
+  }, [buildFullPdf, pdfProgress, showToast]);
+
+  const handleSharePdf = useCallback(async () => {
+    if (pdfProgress !== null) return;
+    const result = await buildFullPdf();
+    if (!result) return;
+
+    try {
+      const pdfFile = new File([result.blob], result.fileName, { type: 'application/pdf' });
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+        await navigator.share({
+          title: `WapWrapped — ${wrappedData.names.you} × ${wrappedData.names.them}`,
+          text: `Our ${wrappedData.scopeLabel} WapWrapped (${wrappedData.total.total.toLocaleString('en-US')} messages)!`,
+          files: [pdfFile],
+        });
+        setShareState('shared');
+        window.setTimeout(() => setShareState('idle'), 2600);
+        return;
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+    }
+
+    // Fallback on browsers that cannot share PDF files directly: download the PDF
+    const url = URL.createObjectURL(result.blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = result.fileName;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('PDF downloaded — ready to share anywhere!');
+  }, [buildFullPdf, pdfProgress, showToast, wrappedData]);
 
   // Swipe gestures (both vertical & horizontal)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -389,8 +476,8 @@ export default function App() {
     }
   };
 
-  const renderSlide = () => {
-    switch (currentIndex) {
+  const renderSlideByIndex = (index: number) => {
+    switch (index) {
       case 0:
         return (
           <Slide01Cover
@@ -427,11 +514,13 @@ export default function App() {
         return (
           <Slide13Ending
             data={wrappedData}
-            onShare={handleShare}
-            onDownload={handleDownloadPng}
+            onSharePdf={handleSharePdf}
+            onDownloadPdf={handleDownloadPdf}
+            onDownloadPng={handleDownloadPng}
             onReplay={replayStory}
             onGoHome={handleGoHome}
             isExporting={isExporting}
+            pdfProgress={pdfProgress}
             shareState={shareState}
           />
         );
@@ -439,6 +528,8 @@ export default function App() {
         return null;
     }
   };
+
+  const renderSlide = () => renderSlideByIndex(currentIndex);
 
   if (mode === 'home') {
     return (
@@ -565,14 +656,26 @@ export default function App() {
         onSelect={goTo}
       />
 
-      <ShareModal
-        open={shareOpen}
-        data={wrappedData}
-        isExporting={isExporting}
-        onClose={() => setShareOpen(false)}
-        onDownload={handleDownloadPng}
-        onNotify={showToast}
-      />
+      {/* Off-screen static stage painted behind the app solely for crisp 14-page PDF export */}
+      {exportSlideIndex !== null && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed left-0 top-0 -z-50 overflow-hidden"
+          style={{ width: '390px', height: '693px' }}
+        >
+          <MotionConfig reducedMotion="always">
+            <StaticExportContext.Provider value={true}>
+              <div
+                ref={pdfStageRef}
+                className="relative overflow-hidden bg-[#171323]"
+                style={{ width: '390px', height: '693px' }}
+              >
+                {renderSlideByIndex(exportSlideIndex)}
+              </div>
+            </StaticExportContext.Provider>
+          </MotionConfig>
+        </div>
+      )}
     </main>
   );
 }

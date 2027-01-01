@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+
+export const StaticExportContext = createContext(false);
 
 interface CountUpProps {
   value: number;
@@ -23,10 +25,12 @@ export function CountUp({
   formatLocale = true,
 }: CountUpProps) {
   const prefersReducedMotion = useReducedMotion();
-  const [displayValue, setDisplayValue] = useState(prefersReducedMotion ? value : 0);
+  const isStaticExport = useContext(StaticExportContext);
+  const skipAnimation = Boolean(prefersReducedMotion || isStaticExport);
+  const [displayValue, setDisplayValue] = useState(skipAnimation ? value : 0);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
+    if (skipAnimation) {
       setDisplayValue(value);
       return;
     }
@@ -38,7 +42,6 @@ export function CountUp({
         if (startTime === null) startTime = now;
         const elapsed = now - startTime;
         const t = Math.min(elapsed / duration, 1);
-        // Smooth easeOutExpo curve for snappy dramatic landing
         const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
         setDisplayValue(value * eased);
         if (t < 1) {
@@ -52,7 +55,7 @@ export function CountUp({
       window.clearTimeout(timeoutId);
       cancelAnimationFrame(frameId);
     };
-  }, [value, duration, delay, prefersReducedMotion]);
+  }, [value, duration, delay, skipAnimation]);
 
   const rounded =
     decimals > 0 ? Number(displayValue.toFixed(decimals)) : Math.round(displayValue);

@@ -1,29 +1,33 @@
 import { motion } from 'framer-motion';
-import { Share2, Download, RotateCcw, Sparkles, Check, Upload } from 'lucide-react';
+import { FileDown, Share2, Download, RotateCcw, Sparkles, Check } from 'lucide-react';
 import { LiquidBlob, RisingBubbles, FloatingChatIcon } from '../components/OrganicShapes';
 import type { WrappedData } from '../lib/wrappedStats';
 import { getInitial } from '../data/wrappedData';
 
 interface SlideProps {
   data: WrappedData;
-  onShare: () => void;
-  onDownload: () => void;
+  onSharePdf: () => void;
+  onDownloadPdf: () => void;
+  onDownloadPng: () => void;
   onReplay: () => void;
   onGoHome: () => void;
   isExporting: boolean;
+  pdfProgress: { current: number; total: number } | null;
   shareState: 'idle' | 'copied' | 'shared';
 }
 
 export function Slide13Ending({
   data,
-  onShare,
-  onDownload,
+  onSharePdf,
+  onDownloadPdf,
+  onDownloadPng,
   onReplay,
-  onGoHome,
   isExporting,
+  pdfProgress,
   shareState,
 }: SlideProps) {
   const { names, total, scopeLabel, nextYearLabel } = data;
+  const isBuildingPdf = pdfProgress !== null;
 
   return (
     <div
@@ -154,18 +158,24 @@ export function Slide13Ending({
       >
         <button
           type="button"
-          onClick={onShare}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-display text-sm font-extrabold tracking-tight text-[#2A115A] shadow-[0_14px_34px_rgba(23,19,35,0.34)] transition hover:scale-[1.02] hover:bg-[#FFF8FE] active:scale-[0.98]"
+          disabled={isBuildingPdf}
+          onClick={onDownloadPdf}
+          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-display text-sm font-extrabold tracking-tight text-[#2A115A] shadow-[0_14px_34px_rgba(23,19,35,0.34)] transition hover:scale-[1.02] hover:bg-[#FFF8FE] active:scale-[0.98] disabled:opacity-75"
         >
-          {shareState === 'copied' || shareState === 'shared' ? (
+          {isBuildingPdf ? (
+            <>
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#7438E8]/30 border-t-[#7438E8]" />
+              Creating PDF ({pdfProgress.current}/{pdfProgress.total})
+            </>
+          ) : shareState === 'shared' ? (
             <>
               <Check className="h-4 w-4 text-[#1FA858]" />
-              {shareState === 'copied' ? 'Copied!' : 'Shared!'}
+              PDF Shared!
             </>
           ) : (
             <>
-              <Share2 className="h-4 w-4 text-[#7438E8]" />
-              Share Your WapWrapped
+              <FileDown className="h-4 w-4 text-[#7438E8]" />
+              Download Full PDF
             </>
           )}
         </button>
@@ -173,8 +183,17 @@ export function Slide13Ending({
         <div className="grid grid-cols-3 gap-1.5">
           <button
             type="button"
-            disabled={isExporting}
-            onClick={onDownload}
+            disabled={isBuildingPdf}
+            onClick={onSharePdf}
+            className="flex cursor-pointer items-center justify-center gap-1 rounded-full border border-white/25 bg-[#171323]/36 px-2 py-2.5 text-[11px] font-bold text-white backdrop-blur-md transition hover:bg-[#171323]/52 disabled:opacity-60"
+          >
+            <Share2 className="h-3.5 w-3.5" />
+            Share
+          </button>
+          <button
+            type="button"
+            disabled={isExporting || isBuildingPdf}
+            onClick={onDownloadPng}
             className="flex cursor-pointer items-center justify-center gap-1 rounded-full border border-white/25 bg-[#171323]/36 px-2 py-2.5 text-[11px] font-bold text-white backdrop-blur-md transition hover:bg-[#171323]/52 disabled:opacity-60"
           >
             <Download className="h-3.5 w-3.5" />
@@ -182,19 +201,12 @@ export function Slide13Ending({
           </button>
           <button
             type="button"
+            disabled={isBuildingPdf}
             onClick={onReplay}
-            className="flex cursor-pointer items-center justify-center gap-1 rounded-full border border-white/25 bg-[#171323]/36 px-2 py-2.5 text-[11px] font-bold text-white backdrop-blur-md transition hover:bg-[#171323]/52"
+            className="flex cursor-pointer items-center justify-center gap-1 rounded-full border border-white/25 bg-[#171323]/36 px-2 py-2.5 text-[11px] font-bold text-white backdrop-blur-md transition hover:bg-[#171323]/52 disabled:opacity-60"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Replay
-          </button>
-          <button
-            type="button"
-            onClick={onGoHome}
-            className="flex cursor-pointer items-center justify-center gap-1 rounded-full border border-white/25 bg-[#171323]/36 px-2 py-2.5 text-[11px] font-bold text-white backdrop-blur-md transition hover:bg-[#171323]/52"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            New Chat
           </button>
         </div>
       </motion.div>

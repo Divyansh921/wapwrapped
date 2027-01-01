@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wapwrapped-offline-v21';
+const CACHE_NAME = 'wapwrapped-offline-v21-pdf';
 const SHARED_CACHE = 'wapwrapped-shared-file';
 const SHARED_KEY = '/__shared_chat_file__';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];

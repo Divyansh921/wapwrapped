@@ -16,6 +16,7 @@
     "@vercel/analytics": "^2.0.1",
     "framer-motion": "^15.1.0",
     "html-to-image": "^2.3.105",
+    "jspdf": "^4.2.1",
     "jszip": "^3.10.2",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",
