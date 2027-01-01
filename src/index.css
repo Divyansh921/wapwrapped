@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+:root {
+  --ww-purple: #7438e8;
+  --ww-pink: #f45cb8;
+  --ww-orange: #ff8a45;
+  --ww-aqua: #35d6d0;
+  --ww-lime: #a8e66a;
+  --ww-yellow: #f5d85b;
+  --ww-dark: #171323;
+
+  --font-display: 'Sora', 'Space Grotesk', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', 'Sora', system-ui, sans-serif;
+  --font-body: 'DM Sans', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--ww-dark);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  touch-action: manipulation;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono-clock {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft subtle tactile noise overlay for depth instead of flat digital gradients */
+.ww-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Glass surface helpers */
+.ww-glass {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.ww-glass-dark {
+  background: rgba(23, 19, 35, 0.36);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Custom ambient animations with CSS for GPU efficiency */
+@keyframes ww-float-slow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(2deg); }
+}
+
+@keyframes ww-float-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(8px, -12px, 0) scale(1.03); }
+  66% { transform: translate3d(-6px, 6px, 0) scale(0.98); }
+}
+
+@keyframes ww-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes ww-rise-bubble {
+  0% { transform: translate3d(0, 18px, 0) scale(0.85); opacity: 0; }
+  15% { opacity: 0.65; }
+  85% { opacity: 0.45; }
+  100% { transform: translate3d(var(--bubble-drift, 16px), -140px, 0) scale(1.08); opacity: 0; }
+}
+
+@keyframes ww-pulse-ring {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  70% { transform: scale(1.38); opacity: 0; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+@keyframes ww-blob-breathe {
+  0%, 100% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(8px, -8px, 0); }
+}
+
+.anim-float-slow {
+  animation: ww-float-slow 6.5s ease-in-out infinite;
+}
+
+.anim-float-drift {
+  animation: ww-float-drift 9s ease-in-out infinite;
+}
+
+.anim-twinkle {
+  animation: ww-twinkle 3.2s ease-in-out infinite;
+}
+
+.anim-pulse-ring {
+  animation: ww-pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.anim-blob-breathe {
+  animation: ww-blob-breathe 11s ease-in-out infinite;
+}
+
+/* Portrait card sizing: edge-to-edge on mobile, sleek 9:16 card stage on desktop/tablet */
+.ww-card-stage {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+@media (min-width: 640px) {
+  .ww-card-stage {
+    height: min(90dvh, 840px);
+    width: auto;
+    aspect-ratio: 9 / 16;
+    max-width: calc(100vw - 120px);
+    border-radius: 32px;
+    box-shadow:
+      0 32px 90px -20px rgba(0, 0, 0, 0.7),
+      0 0 0 1px rgba(255, 255, 255, 0.14);
+  }
+}
+
+/* Export mode strips rounded corners slightly for crisp PNG edges */
+.ww-exporting {
+  border-radius: 28px !important;
+}
+
+/* Respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  .anim-float-slow,
+  .anim-float-drift,
+  .anim-twinkle,
+  .anim-pulse-ring,
+  .anim-blob-breathe {
+    animation: none !important;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
