@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Upload, X, Check } from 'lucide-react';
+import { ArrowRight, Upload, X, Check, Star } from 'lucide-react';
 import { HomeCardFan } from './HomeCardFan';
 import { LiquidBlob } from './OrganicShapes';
 import { parseWhatsAppFile, type ParsedChat } from '../lib/chatParser';
@@ -289,6 +289,18 @@ export function HomeScreen({
               <span className="text-white/15">&middot;</span>
               <span>03 Drop here</span>
             </div>
+          </div>
+
+          <div className="mt-3 flex items-center justify-center">
+            <a
+              href="https://github.com/Divyansh921/wapwrapped"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-1.5 text-[12px] font-medium text-[#8E8E93] transition hover:text-[#F4F4F5]"
+            >
+              <Star className="h-3.5 w-3.5 text-[#7A7A80] transition group-hover:fill-[#F4F4F5] group-hover:text-[#F4F4F5]" />
+              <span>Enjoying it? Leave a star on GitHub</span>
+            </a>
           </div>
         </div>
       </section>
