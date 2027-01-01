@@ -120,12 +120,18 @@ export function Slide04FavouriteTime({ data }: SlideProps) {
         transition={{ delay: 0.2, duration: 0.5 }}
         className="relative z-10 rounded-[28px] border border-[#171323]/10 bg-[#171323]/[0.07] px-3 pb-3.5 pt-8 shadow-inner backdrop-blur-sm"
       >
-        <div className="relative flex h-44 items-end justify-between gap-1.5 sm:h-48">
+        <div className="relative flex h-44 items-end justify-between gap-[3px] sm:h-48">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-[#171323]/15" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#171323]/15" />
 
           {hourly.buckets.map((bucket, idx) => {
-            const heightPct = Math.max(6, (bucket.count / maxVal) * 100);
+            const heightPct = Math.max(5, (bucket.count / maxVal) * 100);
+            const badgePosClass =
+              idx >= hourly.buckets.length - 3
+                ? 'right-0'
+                : idx <= 2
+                  ? 'left-0'
+                  : 'left-1/2 -translate-x-1/2';
             return (
               <div
                 key={bucket.label}
@@ -137,7 +143,7 @@ export function Slide04FavouriteTime({ data }: SlideProps) {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     transition={{ delay: 0.85, type: 'spring', stiffness: 260, damping: 18 }}
                     style={{ bottom: `calc(${heightPct}% + 6px)` }}
-                    className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#171323] px-2 py-0.5 text-[9px] font-extrabold text-[#F5D85B] shadow-lg"
+                    className={`pointer-events-none absolute z-10 whitespace-nowrap rounded-full bg-[#171323] px-2 py-0.5 text-[9px] font-extrabold text-[#F5D85B] shadow-lg ${badgePosClass}`}
                   >
                     {hourly.peakLabel}
                   </motion.span>
@@ -146,8 +152,8 @@ export function Slide04FavouriteTime({ data }: SlideProps) {
                   initial={{ scaleY: 0 }}
                   animate={{ scaleY: 1 }}
                   transition={{
-                    delay: 0.26 + idx * 0.045,
-                    duration: 0.65,
+                    delay: 0.2 + idx * 0.024,
+                    duration: 0.58,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   style={{
@@ -157,11 +163,11 @@ export function Slide04FavouriteTime({ data }: SlideProps) {
                       ? 'linear-gradient(180deg, #F45CB8 0%, #7438E8 55%, #3C168E 100%)'
                       : 'linear-gradient(180deg, #7438E8 0%, #442299 100%)',
                     boxShadow: bucket.isPeak
-                      ? '0 8px 24px rgba(116,56,232,0.5)'
+                      ? '0 6px 18px rgba(116,56,232,0.52)'
                       : 'none',
                     opacity: bucket.isPeak ? 1 : 0.72,
                   }}
-                  className={`w-full rounded-full ${bucket.isPeak ? 'ring-2 ring-white/80' : ''}`}
+                  className={`w-full rounded-full ${bucket.isPeak ? 'ring-1.5 ring-white/90' : ''}`}
                   title={`${bucket.fullLabel}: ${bucket.count.toLocaleString()}`}
                 />
               </div>
@@ -169,17 +175,24 @@ export function Slide04FavouriteTime({ data }: SlideProps) {
           })}
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-1 text-[9.5px] font-bold text-[#171323]/70">
-          {hourly.buckets.map((b) => (
-            <span
-              key={b.label}
-              className={`flex-1 text-center ${
-                b.isPeak ? 'rounded-full bg-[#7438E8] py-0.5 text-white' : ''
-              }`}
-            >
-              {b.label}
-            </span>
-          ))}
+        {/* Clean evenly spaced 24-hour axis ticks including 11p */}
+        <div className="mt-2.5 flex items-center justify-between text-[9px] font-bold text-[#171323]/70">
+          {['12a', '4a', '8a', '12p', '4p', '8p', '11p'].map((tick) => {
+            const isPeakTick =
+              hourly.buckets.find((b) => b.isPeak)?.label === tick;
+            return (
+              <span
+                key={tick}
+                className={
+                  isPeakTick
+                    ? 'rounded-full bg-[#7438E8] px-1.5 py-0.5 text-white'
+                    : ''
+                }
+              >
+                {tick}
+              </span>
+            );
+          })}
         </div>
       </motion.div>
 

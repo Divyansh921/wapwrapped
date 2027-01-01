@@ -215,7 +215,7 @@ export function computeWrappedData(
 
   let youCount = 0;
   let themCount = 0;
-  const hourBuckets = new Array<number>(12).fill(0);
+  const hourBuckets = new Array<number>(24).fill(0);
   const monthCounts = new Array<number>(12).fill(0);
   const lateHourCounts = new Array<number>(5).fill(0);
 
@@ -236,7 +236,7 @@ export function computeWrappedData(
     if (mine) youCount++;
     else themCount++;
 
-    hourBuckets[Math.floor(m.hour / 2)]++;
+    hourBuckets[m.hour]++;
     monthCounts[m.month]++;
     if (m.hour >= 0 && m.hour <= 4) {
       lateHourCounts[m.hour]++;
@@ -299,13 +299,13 @@ export function computeWrappedData(
       ? `${yearsCount === 1 ? 'One year' : `${yearsCount} years`} and ${messages.length.toLocaleString('en-US')} messages later…`
       : `${messages.length.toLocaleString('en-US')} messages and counting…`;
 
-  // Hourly peak
-  let peakBucketIdx = 0;
+  // Hourly peak across all 24 hours (so 11 PM and every single hour gets its own bar!)
+  let peakHourIdx = 0;
   for (let i = 1; i < hourBuckets.length; i++) {
-    if (hourBuckets[i] > hourBuckets[peakBucketIdx]) peakBucketIdx = i;
+    if (hourBuckets[i] > hourBuckets[peakHourIdx]) peakHourIdx = i;
   }
-  const peakStartHour = peakBucketIdx * 2;
-  const peakEndHour = peakStartHour + 2;
+  const peakStartHour = peakHourIdx;
+  const peakEndHour = (peakHourIdx + 1) % 24;
 
   // Emoji leaderboards
   const topOverall = Array.from(totalEmojis.entries())
@@ -632,15 +632,15 @@ export function computeWrappedData(
     },
     hourly: {
       buckets: hourBuckets.map((count, i) => ({
-        label: formatHourShort(i * 2),
-        fullLabel: formatHourFull(i * 2),
+        label: formatHourShort(i),
+        fullLabel: formatHourFull(i),
         count,
-        isPeak: i === peakBucketIdx,
+        isPeak: i === peakHourIdx,
       })),
       peakLabel: formatHourFull(peakStartHour),
       peakWindowLabel: `${formatHourFull(peakStartHour)} to ${formatHourFull(peakEndHour)}`,
       peakHour24: peakStartHour,
-      peakCount: hourBuckets[peakBucketIdx],
+      peakCount: hourBuckets[peakHourIdx],
       maxCount: Math.max(10, ...hourBuckets),
     },
     emojis: {
