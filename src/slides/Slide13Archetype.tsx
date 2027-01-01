@@ -51,8 +51,8 @@ export function Slide13Archetype({ data }: SlideProps) {
         transition={{ duration: 0.5 }}
         className="relative z-10 text-center"
       >
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#171323]/32 px-3 py-1 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#F5D85B] backdrop-blur-md">
-          <Award className="h-3.5 w-3.5" /> Official Chat Verdict
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white/25 bg-[#171323]/32 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#F5D85B] backdrop-blur-md">
+          <Award className="h-3.5 w-3.5 shrink-0" /> Official Chat Verdict
         </span>
         <p className="mt-2 text-xs font-medium text-white/80">
           {names.you} × {names.them} · {archetype.basisLabel}
@@ -103,7 +103,7 @@ export function Slide13Archetype({ data }: SlideProps) {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.55 + idx * 0.08 }}
-              className="rounded-full border border-white/22 bg-white/12 px-2.5 py-1 text-[10px] font-bold tracking-wide text-white"
+              className="whitespace-nowrap rounded-full border border-white/22 bg-white/12 px-3 py-1 text-[10px] font-bold tracking-wide text-white"
             >
               {trait}
             </motion.span>
@@ -126,7 +126,7 @@ export function Slide13Archetype({ data }: SlideProps) {
             <span className="font-display text-base font-extrabold leading-none text-white tabular-nums">
               {item.value}
             </span>
-            <span className="mt-1 text-[9.5px] font-semibold uppercase tracking-wider text-white/65">
+            <span className="mt-1 whitespace-nowrap text-[9px] font-semibold uppercase tracking-wider text-white/65">
               {item.label}
             </span>
           </div>

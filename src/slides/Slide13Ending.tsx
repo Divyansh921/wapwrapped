@@ -123,9 +123,9 @@ export function Slide13Ending({
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.38, duration: 0.5 }}
-          className="mt-1 inline-flex max-w-[270px] items-center gap-2 rounded-full border border-white/30 bg-[#171323]/32 px-5 py-1.5 backdrop-blur-md"
+          className="mt-1 inline-flex max-w-[92%] items-center justify-center rounded-full border border-white/30 bg-[#171323]/32 px-5 py-2 backdrop-blur-md"
         >
-          <span className="truncate font-display text-[clamp(1.25rem,4.8vw,1.6rem)] font-bold text-white">
+          <span className="break-words text-center font-display text-[clamp(1.15rem,4.4vw,1.55rem)] font-bold leading-snug text-white">
             with <span className="text-[#F5D85B]">{names.them}</span>
           </span>
         </motion.div>

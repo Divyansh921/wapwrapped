@@ -323,6 +323,11 @@ export default function App() {
     MotionGlobalConfig.skipAnimations = true;
 
     try {
+      // Ensure web fonts (Sora, Space Grotesk, DM Sans, JetBrains Mono) are loaded before capturing
+      if ('fonts' in document) {
+        await document.fonts.ready;
+      }
+
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -339,8 +344,9 @@ export default function App() {
         setExportSlideIndex(i);
         setPdfProgress({ current: i + 1, total: totalSlides });
         await waitFrame();
-        // Give fonts/SVGs/gradients a brief paint settle tick
-        await new Promise((r) => window.setTimeout(r, 80));
+        // Give SVG/fonts/layout ample time to settle cleanly before capture
+        await new Promise((r) => window.setTimeout(r, 240));
+        await waitFrame();
 
         const stageNode = pdfStageRef.current;
         if (!stageNode) throw new Error('Export stage unavailable');
@@ -349,6 +355,8 @@ export default function App() {
           cacheBust: true,
           pixelRatio: 2,
           quality: 0.92,
+          width: 450,
+          height: 800,
           backgroundColor: '#171323',
           filter: (el: HTMLElement) => {
             if (el instanceof HTMLElement && el.classList.contains('no-export')) {
@@ -661,14 +669,14 @@ export default function App() {
         <div
           aria-hidden="true"
           className="pointer-events-none fixed left-0 top-0 -z-50 overflow-hidden"
-          style={{ width: '390px', height: '693px' }}
+          style={{ width: '450px', height: '800px' }}
         >
           <MotionConfig reducedMotion="always">
             <StaticExportContext.Provider value={true}>
               <div
                 ref={pdfStageRef}
                 className="relative overflow-hidden bg-[#171323]"
-                style={{ width: '390px', height: '693px' }}
+                style={{ width: '450px', height: '800px' }}
               >
                 {renderSlideByIndex(exportSlideIndex)}
               </div>

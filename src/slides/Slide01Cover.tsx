@@ -98,8 +98,8 @@ export function Slide01Cover({ data, onNext, onOpenCustomize }: SlideProps) {
         transition={{ duration: 0.5, ease: 'easeOut' }}
         className="relative z-10 flex flex-col items-center gap-1.5"
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/14 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-lg backdrop-blur-md">
-          <MessageCircleHeart className="h-3.5 w-3.5 text-[#F5D85B]" />
+        <div className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-white/14 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-lg backdrop-blur-md">
+          <MessageCircleHeart className="h-3.5 w-3.5 shrink-0 text-[#F5D85B]" />
           <span>{isAllTime ? 'All-Time Chat Story' : 'Your Year in Chat'}</span>
         </div>
         <div className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#D8FFB0]/90">
