@@ -1,10 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Upload, X, Check, Star } from 'lucide-react';
+import { ArrowRight, Upload, X, Check, Star, Download } from 'lucide-react';
 import { HomeCardFan } from './HomeCardFan';
 import { LiquidBlob } from './OrganicShapes';
 import { parseWhatsAppFile, type ParsedChat } from '../lib/chatParser';
 import type { WrapScope } from '../lib/wrappedStats';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
+const SHARED_CACHE = 'wapwrapped-shared-file';
+const SHARED_KEY = '/__shared_chat_file__';
 
 interface HomeScreenProps {
   onStartWrapped: (
@@ -25,6 +33,13 @@ export function HomeScreen({
   const [isParsing, setIsParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [guideTab, setGuideTab] = useState<'android' | 'ios'>(() => {
+    if (typeof navigator !== 'undefined' && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      return 'ios';
+    }
+    return 'android';
+  });
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const [parsedChat, setParsedChat] = useState<ParsedChat | null>(initialParsedChat);
   const [selectedScope, setSelectedScope] = useState<WrapScope>('all');
@@ -40,6 +55,56 @@ export function HomeScreen({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [privacyOpen]);
+
+  // Capture Android Chrome PWA install prompt for 1-tap Share Sheet integration
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') setInstallPrompt(null);
+  };
+
+  // Auto-open chat shared straight from WhatsApp via Web Share Target (100% local)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('shareError') === '1') {
+      setError('Could not read the shared file. Export as .txt or .zip and try again.');
+      params.delete('shareError');
+      window.history.replaceState({}, '', `${window.location.pathname}${params.toString() ? `?${params}` : ''}`);
+      return;
+    }
+    if (params.get('shared') !== '1') return;
+
+    params.delete('shared');
+    window.history.replaceState({}, '', `${window.location.pathname}${params.toString() ? `?${params}` : ''}`);
+
+    void (async () => {
+      if (!('caches' in window)) return;
+      try {
+        const cache = await caches.open(SHARED_CACHE);
+        const res = await cache.match(SHARED_KEY);
+        if (!res) return;
+        const blob = await res.blob();
+        const rawName = res.headers.get('X-File-Name') || 'chat.txt';
+        const fileName = decodeURIComponent(rawName);
+        // Immediately wipe temporary cache copy so shared chats never linger on disk
+        await caches.delete(SHARED_CACHE);
+        const file = new File([blob], fileName, { type: blob.type });
+        await handleFile(file);
+      } catch {
+        setError('Could not open the shared chat. Try uploading it manually.');
+      }
+    })();
+  }, []);
 
   const handleFile = async (file: File) => {
     setError(null);
@@ -282,16 +347,32 @@ export function HomeScreen({
               <p className="mt-3 text-[12px] font-medium text-[#D4D4D8]">{error}</p>
             )}
 
-            <div className="mt-3.5 flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-[10px] font-medium text-[#71717A] sm:mt-4 sm:pt-3 sm:text-[10.5px]">
+            <button
+              type="button"
+              onClick={() => setPrivacyOpen(true)}
+              className="mt-3.5 flex w-full cursor-pointer items-center justify-between border-t border-white/[0.08] pt-2.5 text-[10px] font-medium text-[#71717A] transition hover:text-[#D4D4D8] sm:mt-4 sm:pt-3 sm:text-[10.5px]"
+            >
               <span>01 Export chat</span>
               <span className="text-white/15">&middot;</span>
               <span>02 Without media</span>
               <span className="text-white/15">&middot;</span>
-              <span>03 Drop here</span>
-            </div>
+              <span className="underline decoration-white/20 underline-offset-2">
+                How to share?
+              </span>
+            </button>
           </div>
 
-          <div className="mt-3 flex items-center justify-center">
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={handleInstallApp}
+                className="inline-flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-[#D4D4D8] transition hover:text-white"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Add app for direct WhatsApp share</span>
+              </button>
+            )}
             <a
               href="https://github.com/Divyansh921/wapwrapped"
               target="_blank"
@@ -347,10 +428,57 @@ export function HomeScreen({
               <p className="mt-3 text-[13.5px] leading-relaxed text-[#A1A1AA]">
                 Don&apos;t trust us? Load this page once, switch on Airplane Mode, and upload your exported chat. Everything parses and exports inside your browser RAM — zero servers, zero uploads, zero tracking.
               </p>
-              <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-[12px] text-[#D4D4D8]">
-                <p>01 &middot; Open any WhatsApp chat and tap menu</p>
-                <p>02 &middot; Choose Export chat → Without media</p>
-                <p>03 &middot; Upload the .txt or .zip right here</p>
+
+              {/* Fast mobile export guide tabs */}
+              <div className="mt-5 border-t border-white/10 pt-4">
+                <div className="mb-3 flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#0D0D0F]/80 p-1">
+                  <button
+                    type="button"
+                    onClick={() => setGuideTab('android')}
+                    className={`flex-1 cursor-pointer rounded-lg py-1.5 text-[12px] font-medium transition ${
+                      guideTab === 'android'
+                        ? 'bg-[#F4F4F5] text-[#111113]'
+                        : 'text-[#8E8E93] hover:text-white'
+                    }`}
+                  >
+                    Android
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGuideTab('ios')}
+                    className={`flex-1 cursor-pointer rounded-lg py-1.5 text-[12px] font-medium transition ${
+                      guideTab === 'ios'
+                        ? 'bg-[#F4F4F5] text-[#111113]'
+                        : 'text-[#8E8E93] hover:text-white'
+                    }`}
+                  >
+                    iPhone
+                  </button>
+                </div>
+
+                {guideTab === 'android' ? (
+                  <div className="space-y-2 text-[12px] text-[#D4D4D8]">
+                    <p>01 &middot; Tap menu → <strong>Add to Home Screen</strong> (once)</p>
+                    <p>02 &middot; WhatsApp → Export chat → Without media</p>
+                    <p>03 &middot; Tap <strong>WapWrapped</strong> straight in the Share Sheet</p>
+                    {installPrompt && (
+                      <button
+                        type="button"
+                        onClick={handleInstallApp}
+                        className="mt-2 flex h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#F4F4F5] text-[12px] font-semibold text-[#111113] transition hover:bg-white"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Install WapWrapped</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="space-y-2 text-[12px] text-[#D4D4D8]">
+                    <p>01 &middot; Open any WhatsApp chat → Contact name → Export chat</p>
+                    <p>02 &middot; Choose Without media → tap <strong>Save to Files</strong></p>
+                    <p>03 &middot; Come back here and pick the saved .zip file</p>
+                  </div>
+                )}
               </div>
             </motion.div>
           </motion.div>

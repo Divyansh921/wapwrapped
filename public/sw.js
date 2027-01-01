@@ -1,5 +1,7 @@
-const CACHE_NAME = 'wapwrapped-offline-v18';
-const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_NAME = 'wapwrapped-offline-v19';
+const SHARED_CACHE = 'wapwrapped-shared-file';
+const SHARED_KEY = '/__shared_chat_file__';
+const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -16,19 +18,71 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
+          keys
+            .filter((k) => k !== CACHE_NAME && k !== SHARED_CACHE)
+            .map((k) => caches.delete(k))
         )
       )
       .then(() => self.clients.claim())
   );
 });
 
+async function handleShareTarget(request) {
+  try {
+    const formData = await request.formData();
+    let sharedFile = formData.get('chat');
+
+    // Fallback: pick the first File entry regardless of field name
+    if (!(sharedFile instanceof File)) {
+      for (const value of formData.values()) {
+        if (value instanceof File && value.size > 0) {
+          sharedFile = value;
+          break;
+        }
+      }
+    }
+
+    if (sharedFile instanceof File) {
+      const buffer = await sharedFile.arrayBuffer();
+      const cache = await caches.open(SHARED_CACHE);
+      await cache.put(
+        SHARED_KEY,
+        new Response(buffer, {
+          headers: {
+            'Content-Type': sharedFile.type || 'application/octet-stream',
+            'X-File-Name': encodeURIComponent(sharedFile.name || 'chat.txt'),
+          },
+        })
+      );
+      return Response.redirect('/?shared=1', 303);
+    }
+  } catch {
+    // Fall through to home redirect if share payload could not be read
+  }
+  return Response.redirect('/?shareError=1', 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-  if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
   const isSameOrigin = url.origin === self.location.origin;
+
+  // Handle native Android Share Sheet -> WapWrapped 100% locally (zero server!)
+  if (isSameOrigin && request.method === 'POST' && url.pathname === '/share-target') {
+    event.respondWith(handleShareTarget(request));
+    return;
+  }
+
+  // Never send internal shared-file cache key to the network
+  if (isSameOrigin && url.pathname === SHARED_KEY) {
+    event.respondWith(
+      caches.open(SHARED_CACHE).then((cache) => cache.match(SHARED_KEY))
+    );
+    return;
+  }
+
+  if (request.method !== 'GET') return;
+
   const isFontAsset =
     url.hostname === 'fonts.googleapis.com' ||
     url.hostname === 'fonts.gstatic.com';
