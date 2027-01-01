@@ -214,10 +214,10 @@ export function HomeScreen({
             <span className="block text-[#F4F4F5]">Your WhatsApp</span>
             <span className="block text-[#7A7A80]">chat, unwrapped</span>
           </h1>
-          <p className="mt-3.5 max-w-[44ch] text-[14px] font-normal leading-[1.55] text-[#8E8E93] sm:mt-4 sm:text-[14.5px]">
-            One story for every chat, running{' '}
-            <strong className="font-semibold text-[#F4F4F5]">100% offline</strong>.
-            Turn on Airplane Mode and try it.
+          <p className="mt-3.5 max-w-[46ch] text-[14px] font-normal leading-[1.6] text-[#8E8E93] sm:mt-4 sm:text-[14.5px]">
+            Turn any exported WhatsApp chat into shareable story cards with top emojis, late night talks, monthly peaks, and your chat verdict.
+            <br className="hidden sm:block" />{' '}
+            Runs <strong className="font-semibold text-[#F4F4F5]">100% offline</strong>. Turn on Airplane Mode and try it.
           </p>
         </div>
 
