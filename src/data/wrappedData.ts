@@ -32,7 +32,8 @@ export const SLIDES_META: SlideMeta[] = [
   { id: 10, slug: 'days-of-silence', label: 'Silence', ambientGlow: 'radial-gradient(circle at 50% 48%, #B63E8F 0%, #7438E8 46%, transparent 74%)', durationMs: 8500 },
   { id: 11, slug: 'double-texts', label: 'Double Texts', ambientGlow: 'radial-gradient(circle at 50% 50%, #7438E8 0%, #35D6D0 44%, transparent 74%)', durationMs: 7500 },
   { id: 12, slug: 'emotional-department', label: 'Feelings', ambientGlow: 'radial-gradient(circle at 50% 52%, #7438E8 0%, #35D6D0 35%, #F45CB8 58%, transparent 76%)', durationMs: 8000 },
-  { id: 13, slug: 'ending', label: 'Outro', ambientGlow: 'radial-gradient(circle at 50% 48%, #7438E8 0%, #F45CB8 42%, #FF8A45 64%, transparent 80%)', durationMs: 10000 },
+  { id: 13, slug: 'your-vibe', label: 'Your Vibe', ambientGlow: 'radial-gradient(circle at 50% 48%, #F5D85B 0%, #F45CB8 38%, #7438E8 66%, transparent 80%)', durationMs: 8500 },
+  { id: 14, slug: 'ending', label: 'Outro', ambientGlow: 'radial-gradient(circle at 50% 48%, #7438E8 0%, #F45CB8 42%, #FF8A45 64%, transparent 80%)', durationMs: 10000 },
 ];
 
 export function buildDemoWrappedData(names: ParticipantNames): WrappedData {
@@ -141,7 +142,8 @@ export function buildDemoWrappedData(names: ParticipantNames): WrappedData {
     silence: {
       days: 11,
       startDate: '2 Nov',
-      startLabel: 'last text',
+      pauseText: 'ttyl, going to sleep 😴',
+      pauseSender: 'them',
       endDate: '13 Nov',
       comebackText: 'so… hi?',
       comebackSender: 'you',
@@ -165,6 +167,20 @@ export function buildDemoWrappedData(names: ParticipantNames): WrappedData {
       highlightWord: 'miss you',
       highlightMultiplier: '3× more',
       laughLine: `${names.you} lead in one category: haha.`,
+    },
+    archetype: {
+      emoji: '🌙',
+      title: '3 AM Confidants',
+      tagline: 'When the world logs off, your chat wakes up.',
+      compliment:
+        'A 4h 37m nonstop late-night run, 1,932 midnight texts, and 132 messages a day — some conversations just hit harder after the sun goes down.',
+      traits: ['Night Owls', 'Deep Talks', 'No Sleep Club'],
+      receipts: [
+        { label: 'Longest night', value: '4h 37m' },
+        { label: 'Total texts', value: '48,312' },
+        { label: 'Max pause', value: '11d' },
+      ],
+      basisLabel: 'Full chat · 2023–2026',
     },
   };
 }

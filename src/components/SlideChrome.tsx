@@ -1,4 +1,4 @@
-import { Play, Pause, SlidersHorizontal, LayoutGrid, Home } from 'lucide-react';
+import { Play, Pause, SlidersHorizontal, LayoutGrid, X } from 'lucide-react';
 import { SLIDES_META } from '../data/wrappedData';
 
 interface SlideChromeProps {
@@ -74,25 +74,15 @@ export function SlideChrome({
 
       {/* Minimal brand & utility controls */}
       <div className="flex items-center justify-between gap-2 px-0.5">
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onGoHome}
-            aria-label="Back to home / change chat or year"
-            title="Home / Upload chat"
-            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition ${btnClass}`}
-          >
-            <Home className="h-3.5 w-3.5" />
-          </button>
-          <div className={`flex items-center gap-1.5 text-[11px] font-semibold tracking-wide ${labelColor}`}>
-            <span className="font-heading tracking-tight">WapWrapped</span>
-            {scopeBadgeLabel && (
-              <>
-                <span className="opacity-45">·</span>
-                <span className="max-w-[74px] truncate font-bold opacity-90">{scopeBadgeLabel}</span>
-              </>
-            )}
-          </div>
+        <div className={`flex items-center gap-1.5 text-[11px] font-semibold tracking-wide ${labelColor}`}>
+          <span className="inline-block h-2 w-2 rounded-full bg-gradient-to-tr from-[#7438E8] via-[#F45CB8] to-[#FF8A45] shadow-[0_0_8px_rgba(244,92,184,0.8)]" />
+          <span className="font-heading tracking-tight">WapWrapped</span>
+          {scopeBadgeLabel && (
+            <>
+              <span className="opacity-45">·</span>
+              <span className="max-w-[74px] truncate font-bold opacity-90">{scopeBadgeLabel}</span>
+            </>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -122,6 +112,15 @@ export function SlideChrome({
             className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition ${btnClass}`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={onGoHome}
+            aria-label="Close wrapped and return home"
+            title="Back to Home"
+            className={`flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition hover:scale-105 ${btnClass}`}
+          >
+            <X className="h-4 w-4" strokeWidth={2.5} />
           </button>
         </div>
       </div>

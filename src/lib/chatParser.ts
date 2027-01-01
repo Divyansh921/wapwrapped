@@ -65,6 +65,12 @@ const MEDIA_PATTERNS = [
   /^document omitted$/i,
   /^contact card omitted$/i,
   /^<attached: .+>$/i,
+  /\(file attached\)$/i,
+  /^(?:img|vid|stk|ptt|aud|doc|gif)-\d{6,}-wa\d+/i,
+  /^you sent a (?:sticker|photo|video|gif|voice message|document)$/i,
+  /^sent a (?:sticker|photo|video|gif|voice message|document)$/i,
+  /^location:\s*https?:\/\//i,
+  /^live location shared$/i,
   /^null$/i,
 ];
 

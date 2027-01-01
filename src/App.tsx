@@ -28,6 +28,7 @@ import { Slide09SleepOptional } from './slides/Slide09SleepOptional';
 import { Slide10DaysOfSilence } from './slides/Slide10DaysOfSilence';
 import { Slide11DoubleTexts } from './slides/Slide11DoubleTexts';
 import { Slide12EmotionalDept } from './slides/Slide12EmotionalDept';
+import { Slide13Archetype } from './slides/Slide13Archetype';
 import { Slide13Ending } from './slides/Slide13Ending';
 
 function getInitialNames(): ParticipantNames {
@@ -451,6 +452,8 @@ export default function App() {
       case 11:
         return <Slide12EmotionalDept data={wrappedData} />;
       case 12:
+        return <Slide13Archetype data={wrappedData} />;
+      case 13:
         return (
           <Slide13Ending
             data={wrappedData}

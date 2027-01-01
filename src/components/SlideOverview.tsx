@@ -22,6 +22,7 @@ const THUMB_GRADIENTS = [
   'linear-gradient(155deg, #261447, #7B2E8F 55%, #F45CB8)',
   'linear-gradient(155deg, #1F1545, #5327AD 60%, #35D6D0)',
   'linear-gradient(155deg, #1B1542, #2B4EB5 52%, #F45CB8)',
+  'linear-gradient(155deg, #321060, #7438E8 38%, #F45CB8 70%, #F5D85B)',
   'linear-gradient(155deg, #2A115A, #7438E8 42%, #F45CB8 74%, #FF8A45)',
 ];
 

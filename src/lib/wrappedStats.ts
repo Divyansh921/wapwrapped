@@ -83,7 +83,8 @@ export interface WrappedData {
   silence: {
     days: number;
     startDate: string;
-    startLabel: string;
+    pauseText: string;
+    pauseSender: 'you' | 'them';
     endDate: string;
     comebackText: string;
     comebackSender: 'you' | 'them';
@@ -102,6 +103,15 @@ export interface WrappedData {
     highlightWord: string;
     highlightMultiplier: string;
     laughLine: string;
+  };
+  archetype: {
+    emoji: string;
+    title: string;
+    tagline: string;
+    compliment: string;
+    traits: string[];
+    receipts: { label: string; value: string }[];
+    basisLabel: string;
   };
 }
 
@@ -494,11 +504,45 @@ export function computeWrappedData(
   }
   const totalMidnightToFour = lateHourCounts.reduce((a, b) => a + b, 0);
 
-  // Silence days
+  // Silence days & actual readable text messages (skip stickers, videos, images, audio, GIFs!)
+  let gapStartIdx = 0;
+  let gapEndIdx = messages.length - 1;
+  longestGapMs = 0;
+  for (let i = 1; i < messages.length; i++) {
+    const diff = messages[i].timestamp - messages[i - 1].timestamp;
+    if (diff > longestGapMs) {
+      longestGapMs = diff;
+      gapStartIdx = i - 1;
+      gapEndIdx = i;
+    }
+  }
+  gapStartMsg = messages[gapStartIdx];
+  gapEndMsg = messages[gapEndIdx];
+
+  // Walk backward from pause point to find the last real non-media text message
+  let lastReadableMsg = gapStartMsg;
+  for (let i = gapStartIdx; i >= 0; i--) {
+    if (!messages[i].isMedia && messages[i].text.trim().length > 0) {
+      lastReadableMsg = messages[i];
+      break;
+    }
+  }
+  // Walk forward from comeback point to find the first real non-media text message
+  let firstComebackTextMsg = gapEndMsg;
+  for (let i = gapEndIdx; i < messages.length; i++) {
+    if (!messages[i].isMedia && messages[i].text.trim().length > 0) {
+      firstComebackTextMsg = messages[i];
+      break;
+    }
+  }
+
   const silenceDays = Math.max(0, Math.round(longestGapMs / 86400000));
-  const comebackText = gapEndMsg.isMedia
-    ? 'sent media'
-    : truncateQuote(gapEndMsg.text, 36);
+  const pauseText = !lastReadableMsg.isMedia
+    ? truncateQuote(lastReadableMsg.text, 42)
+    : 'last message';
+  const comebackText = !firstComebackTextMsg.isMedia
+    ? truncateQuote(firstComebackTextMsg.text, 38)
+    : 'said hi';
 
   // Double text ratio
   const dtLeader: 'you' | 'them' = youDouble >= themDouble ? 'you' : 'them';
@@ -542,6 +586,334 @@ export function computeWrappedData(
     emoCounts.sorry.you, emoCounts.sorry.them,
     emoCounts.haha.you, emoCounts.haha.them
   );
+
+  // Build custom chat archetype & compliment by SCORING 12 distinct profiles across ENTIRE chat history
+  const fullMsgs = chat.messages;
+  const fullSpanDays = Math.max(
+    1,
+    Math.ceil((chat.lastDate.getTime() - chat.firstDate.getTime()) / 86400000) + 1
+  );
+  const fullDailyAvg = Math.max(1, Math.round(fullMsgs.length / fullSpanDays));
+  let fullMaxGapMs = 0;
+  let fullLongPauses = 0; // pauses >= 14 days
+  let fullNightCount = 0;
+  let fullWarmWords = 0;
+  let fullLaughWords = 0;
+  let fullSorryWords = 0;
+  let fullEmojiTotal = 0;
+  let fullDoubleCount = 0;
+  let fullYouCount = 0;
+  let fullYouStarts = 0;
+  let fullThemStarts = 0;
+  const fullMonthCounts = new Array<number>(12).fill(0);
+  const fullEmoMap = new Map<string, number>();
+
+  for (let i = 0; i < fullMsgs.length; i++) {
+    const m = fullMsgs[i];
+    const mine = isYou(m);
+    if (mine) fullYouCount++;
+    if (m.hour >= 0 && m.hour <= 4) fullNightCount++;
+    fullMonthCounts[m.month]++;
+
+    if (i === 0) {
+      if (mine) fullYouStarts++;
+      else fullThemStarts++;
+    } else {
+      const gap = m.timestamp - fullMsgs[i - 1].timestamp;
+      if (gap > fullMaxGapMs) fullMaxGapMs = gap;
+      if (gap >= 14 * 86400000) fullLongPauses++;
+      if (gap >= SESSION_GAP_MS) {
+        if (mine) fullYouStarts++;
+        else fullThemStarts++;
+      } else if (
+        m.sender === fullMsgs[i - 1].sender &&
+        gap >= DOUBLE_TEXT_GAP_MS
+      ) {
+        fullDoubleCount++;
+      }
+    }
+
+    if (!m.isMedia) {
+      const lower = m.text.toLowerCase();
+      fullWarmWords +=
+        countPhrase(lower, /\bmiss(?:ing)?\s+(?:you|u)\b/g) +
+        countPhrase(lower, /\blove\s+(?:you|u)\b/g);
+      fullLaughWords += countPhrase(lower, /\b(?:ha(?:ha)+|he(?:he)+|lol+|lmao+)\b/g);
+      fullSorryWords += countPhrase(lower, /\bsorry\b/g);
+      const emojis = extractEmojis(m.text);
+      fullEmojiTotal += emojis.length;
+      for (const e of emojis) {
+        fullEmoMap.set(e, (fullEmoMap.get(e) ?? 0) + 1);
+      }
+    }
+  }
+
+  const fullTotal = Math.max(1, fullMsgs.length);
+  const fullMaxGapDays = Math.max(0, Math.round(fullMaxGapMs / 86400000));
+  const fullNightShare = fullNightCount / fullTotal;
+  const fullWarmRate = fullWarmWords / fullTotal;
+  const fullLaughRate = fullLaughWords / fullTotal;
+  const fullSorryRate = fullSorryWords / fullTotal;
+  const fullEmojiDensity = fullEmojiTotal / fullTotal;
+  const fullDoubleRate = fullDoubleCount / fullTotal;
+  const fullYouShare = fullYouCount / fullTotal;
+  const fullTotalStarts = Math.max(1, fullYouStarts + fullThemStarts);
+  const fullStarterMaxPct = Math.max(fullYouStarts, fullThemStarts) / fullTotalStarts;
+  const fullStarterLeader = fullThemStarts >= fullYouStarts ? resolvedThemName : youSenderName;
+
+  let fullPeakMonthIdx = 0;
+  for (let i = 1; i < 12; i++) {
+    if (fullMonthCounts[i] > fullMonthCounts[fullPeakMonthIdx]) fullPeakMonthIdx = i;
+  }
+  const fullPeakMonthShare = fullMonthCounts[fullPeakMonthIdx] / fullTotal;
+  const fullPeakMonthName = MONTH_FULL[fullPeakMonthIdx];
+  const fullTopEmoji = Array.from(fullEmoMap.entries()).sort((a, b) => b[1] - a[1])[0]?.[0] ?? '💬';
+  const funnyTop = ['😂', '🤣', '💀', '😭', '😆', '😹'].includes(fullTopEmoji);
+  const warmTop = ['❤️', '💖', '💕', '🥰', '😍', '😘', '🥺', '🤍'].includes(fullTopEmoji);
+  const dtWinner = youDouble >= themDouble ? youSenderName : resolvedThemName;
+  const basisLabel = `Full chat · ${yearSpanLabel}`;
+
+  interface ScoredArchetype {
+    score: number;
+    data: WrappedData['archetype'];
+  }
+
+  const candidatesList: ScoredArchetype[] = [
+    // 1. 3 AM Confidants — genuine midnight energy
+    {
+      score:
+        (fullNightShare >= 0.12 ? (fullNightShare / 0.22) * 55 : fullNightShare * 180) +
+        (totalNightMinutes >= 90 ? Math.min(45, (totalNightMinutes / 240) * 45) : 0),
+      data: {
+        emoji: '🌙',
+        title: isComparingGroup ? '3 AM Squad' : '3 AM Confidants',
+        tagline: 'When the world logs off, your chat wakes up.',
+        compliment: `With ${Math.round(fullNightShare * 100)}% after-midnight texts and a ${durationLabel} nonstop late-night run, some conversations just hit harder in the dark.`,
+        traits: ['Night Owls', 'Deep Talks', 'No Sleep Club'],
+        receipts: [
+          { label: 'Longest night', value: durationLabel },
+          { label: 'After 12 AM', value: `${Math.round(fullNightShare * 100)}%` },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+        ],
+        basisLabel,
+      },
+    },
+    // 2. Daily Ritual — high daily consistency with few long gaps
+    {
+      score:
+        (fullDailyAvg >= 35 ? Math.min(60, (fullDailyAvg / 100) * 60) : fullDailyAvg * 0.9) +
+        (fullMaxGapDays <= 7 ? 32 : fullMaxGapDays <= 14 ? 14 : 0),
+      data: {
+        emoji: '⚡',
+        title: isComparingGroup ? 'Always-On Hangout' : 'Daily Ritual',
+        tagline: 'Practically roommates inside a notification bar.',
+        compliment: `${fullDailyAvg.toLocaleString('en-US')} texts every single day and barely a quiet moment — this chat is officially part of the daily routine.`,
+        traits: ['Unstoppable', 'Default Chat', 'Always Online'],
+        receipts: [
+          { label: 'Avg / day', value: `${fullDailyAvg}` },
+          { label: 'Max pause', value: `${fullMaxGapDays}d` },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+        ],
+        basisLabel,
+      },
+    },
+    // 3. Seasonal Besties — STRICT: truly low-frequency with MULTIPLE long breaks!
+    {
+      score:
+        fullDailyAvg <= 22 && (fullLongPauses >= 2 || fullMaxGapDays >= 28)
+          ? Math.min(82, fullLongPauses * 22 + Math.min(35, fullMaxGapDays * 0.6))
+          : fullLongPauses >= 1 && fullDailyAvg <= 10
+            ? 42
+            : 0,
+      data: {
+        emoji: '🫶',
+        title: isComparingGroup ? 'Seasonal Squad' : 'Seasonal Besties',
+        tagline: 'Disappear for weeks, pick up like it was yesterday.',
+        compliment: `Even after ${fullMaxGapDays} quiet days (and ${Math.max(1, fullLongPauses)} long breaks), you still jumped straight back in with zero awkwardness.`,
+        traits: ['Low-Maintenance', 'Zero Drama', 'Instant Reset'],
+        receipts: [
+          { label: 'Max pause', value: `${fullMaxGapDays}d` },
+          { label: 'Long breaks', value: `${Math.max(1, fullLongPauses)}` },
+          { label: 'Avg / day', value: `${fullDailyAvg}` },
+        ],
+        basisLabel,
+      },
+    },
+    // 4. Comedy & Chaos Duo
+    {
+      score:
+        Math.min(62, (fullLaughRate / 0.08) * 58) +
+        (funnyTop ? 28 : 0),
+      data: {
+        emoji: '🤣',
+        title: isComparingGroup ? 'Meme Headquarters' : 'Comedy & Chaos Duo',
+        tagline: 'Zero context, maximum unhinged laughter.',
+        compliment: `${fullLaughWords.toLocaleString('en-US')} laughs and endless "${fullTopEmoji}" energy — proof that the funniest room on the internet is literally this chat.`,
+        traits: ['Meme Supply', 'No Filter', 'Peak Humor'],
+        receipts: [
+          { label: 'Laugh count', value: fullLaughWords.toLocaleString('en-US') },
+          { label: 'Top emoji', value: fullTopEmoji },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+        ],
+        basisLabel,
+      },
+    },
+    // 5. Soft-Hearted Souls
+    {
+      score:
+        Math.min(65, (fullWarmRate / 0.025) * 62) +
+        (warmTop ? 26 : 0),
+      data: {
+        emoji: '💖',
+        title: isComparingGroup ? 'Warmest Corner' : 'Soft-Hearted Souls',
+        tagline: 'Never afraid to say the sweet stuff out loud.',
+        compliment: `${fullWarmWords.toLocaleString('en-US')} "miss you"s and "love you"s tucked into ${fullMsgs.length.toLocaleString('en-US')} messages — basically a warm hug in text form.`,
+        traits: ['All Heart', 'Safe Space', 'Pure Warmth'],
+        receipts: [
+          { label: 'Sweet texts', value: fullWarmWords.toLocaleString('en-US') },
+          { label: 'Top emoji', value: fullTopEmoji },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+        ],
+        basisLabel,
+      },
+    },
+    // 6. Double-Text Legends
+    {
+      score:
+        Math.min(68, (fullDoubleRate / 0.07) * 62) +
+        (fullDoubleCount >= 100 ? 18 : 0),
+      data: {
+        emoji: '💬',
+        title: isComparingGroup ? 'Rapid-Fire Chat' : 'Double-Text Legends',
+        tagline: 'Because sending just one text was never enough.',
+        compliment: `${fullDoubleCount.toLocaleString('en-US')} double texts later — with ${dtWinner} leading the charge — patience is optional, but the bond is 100% real.`,
+        traits: ['Rapid Fire', 'Main Character', 'Zero Chill'],
+        receipts: [
+          { label: 'Double texts', value: fullDoubleCount.toLocaleString('en-US') },
+          { label: 'Top sender', value: dtWinner.slice(0, 10) },
+          { label: 'Avg / day', value: `${fullDailyAvg}` },
+        ],
+        basisLabel,
+      },
+    },
+    // 7. Peak-Season Rockets (one month dominates the whole chat!)
+    {
+      score:
+        fullSpanDays >= 90 && fullPeakMonthShare >= 0.24
+          ? Math.min(80, (fullPeakMonthShare / 0.4) * 78)
+          : 0,
+      data: {
+        emoji: '🚀',
+        title: `${fullPeakMonthName} Obsession`,
+        tagline: `One unforgettable month stole the whole spotlight.`,
+        compliment: `${Math.round(fullPeakMonthShare * 100)}% of your entire chat happened in ${fullPeakMonthName} alone — whatever went down that month was clearly legendary.`,
+        traits: ['Plot-Twist Energy', 'Peak Era', 'Iconic Run'],
+        receipts: [
+          { label: 'Peak month', value: fullPeakMonthName.slice(0, 3) },
+          { label: 'Peak share', value: `${Math.round(fullPeakMonthShare * 100)}%` },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+        ],
+        basisLabel,
+      },
+    },
+    // 8. Emoji Poets (high emoji density)
+    {
+      score: fullEmojiDensity >= 0.5 ? Math.min(80, (fullEmojiDensity / 1.1) * 76) : 0,
+      data: {
+        emoji: fullTopEmoji,
+        title: 'Emoji Poets',
+        tagline: 'Why type a paragraph when one icon says it all?',
+        compliment: `${fullEmojiTotal.toLocaleString('en-US')} emojis dropped across ${fullMsgs.length.toLocaleString('en-US')} messages — led by ${fullTopEmoji}. Full expressive fluency.`,
+        traits: ['Expressive', 'Zero Dry Texts', 'Visual Vibes'],
+        receipts: [
+          { label: 'Emojis used', value: fullEmojiTotal.toLocaleString('en-US') },
+          { label: 'Top emoji', value: fullTopEmoji },
+          { label: 'Per message', value: fullEmojiDensity.toFixed(1) },
+        ],
+        basisLabel,
+      },
+    },
+    // 9. Perfectly Balanced (rare 50/50 chat energy!)
+    {
+      score:
+        !isComparingGroup &&
+        fullMsgs.length >= 200 &&
+        Math.abs(fullYouShare - 0.5) <= 0.05 &&
+        fullStarterMaxPct <= 0.58
+          ? 74
+          : 0,
+      data: {
+        emoji: '⚖️',
+        title: 'Mirror Energy',
+        tagline: 'Equal texts, equal effort, effortless rhythm.',
+        compliment: `A rare ${Math.round(fullYouShare * 100)}/${100 - Math.round(fullYouShare * 100)} split where neither person carries the chat alone. Literally textbook chemistry.`,
+        traits: ['50 / 50 Effort', 'Synced Vibes', 'Rare Bond'],
+        receipts: [
+          { label: 'Msg split', value: `${Math.round(fullYouShare * 100)}/${100 - Math.round(fullYouShare * 100)}` },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+          { label: 'Avg / day', value: `${fullDailyAvg}` },
+        ],
+        basisLabel,
+      },
+    },
+    // 10. Spark Plug (one person keeps starting conversations!)
+    {
+      score:
+        !isComparingGroup && fullTotalStarts >= 15 && fullStarterMaxPct >= 0.72
+          ? Math.min(78, ((fullStarterMaxPct - 0.55) / 0.3) * 78)
+          : 0,
+      data: {
+        emoji: '🔥',
+        title: 'Spark & Reply Duo',
+        tagline: `${fullStarterLeader} lights the fuse, and the chat explodes.`,
+        compliment: `${fullStarterLeader} kicks off ${Math.round(fullStarterMaxPct * 100)}% of conversations — keeping the momentum alive through every single week.`,
+        traits: ['Momentum Keeper', 'Good Energy', 'Never Dead'],
+        receipts: [
+          { label: 'Starts share', value: `${Math.round(fullStarterMaxPct * 100)}%` },
+          { label: 'Peak month', value: fullPeakMonthName.slice(0, 3) },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+        ],
+        basisLabel,
+      },
+    },
+    // 11. Peace & Apologies
+    {
+      score: fullSorryRate >= 0.015 ? Math.min(78, (fullSorryRate / 0.03) * 75) : 0,
+      data: {
+        emoji: '🕊️',
+        title: 'Softest Apologizers',
+        tagline: 'Polite to the core, zero ego allowed.',
+        compliment: `${fullSorryWords.toLocaleString('en-US')} "sorry"s across the thread — clearly neither of you likes letting bad vibes linger for even five minutes.`,
+        traits: ['Zero Ego', 'Quick Makeup', 'Gentle Energy'],
+        receipts: [
+          { label: 'Sorry count', value: fullSorryWords.toLocaleString('en-US') },
+          { label: 'Max pause', value: `${fullMaxGapDays}d` },
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+        ],
+        basisLabel,
+      },
+    },
+    // 12. Timeless Classics fallback (steady long-term bond)
+    {
+      score: fullSpanDays >= 180 && fullDailyAvg < 18 ? 48 : 32,
+      data: {
+        emoji: '✨',
+        title: isComparingGroup ? 'Timeless Crew' : 'Timeless Classics',
+        tagline: 'Different moods, same unmistakable bond.',
+        compliment: `${fullMsgs.length.toLocaleString('en-US')} messages across every chapter, peaking in ${fullPeakMonthName}. Not every chat lasts — yours feels built to stay.`,
+        traits: ['Real Ones', 'Built to Last', 'Easy Bond'],
+        receipts: [
+          { label: 'Total texts', value: fullMsgs.length.toLocaleString('en-US') },
+          { label: 'Peak month', value: fullPeakMonthName.slice(0, 3) },
+          { label: 'Avg / day', value: `${fullDailyAvg}` },
+        ],
+        basisLabel,
+      },
+    },
+  ];
+
+  candidatesList.sort((a, b) => b.score - a.score);
+  const archetype = candidatesList[0].data;
 
   return {
     source: 'uploaded',
@@ -631,10 +1003,11 @@ export function computeWrappedData(
     silence: {
       days: silenceDays,
       startDate: formatDayMonth(gapStartMsg.date),
-      startLabel: 'last text',
+      pauseText,
+      pauseSender: isYou(lastReadableMsg) ? 'you' : 'them',
       endDate: formatDayMonth(gapEndMsg.date),
       comebackText,
-      comebackSender: isYou(gapEndMsg) ? 'you' : 'them',
+      comebackSender: isYou(firstComebackTextMsg) ? 'you' : 'them',
     },
     doubleTexts: {
       you: youDouble,
@@ -656,5 +1029,6 @@ export function computeWrappedData(
       highlightMultiplier: emoMultiplier,
       laughLine: `${laughWinner} leads in laughs (haha/lol).`,
     },
+    archetype,
   };
 }

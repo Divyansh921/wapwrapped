@@ -10,6 +10,12 @@ interface SlideProps {
 
 export function Slide10DaysOfSilence({ data }: SlideProps) {
   const { names, silence } = data;
+  const pauseSenderName =
+    silence.pauseSender === 'you'
+      ? isYouLabel(names.you)
+        ? 'you'
+        : names.you
+      : names.them;
   const senderName =
     silence.comebackSender === 'you'
       ? isYouLabel(names.you)
@@ -121,7 +127,7 @@ export function Slide10DaysOfSilence({ data }: SlideProps) {
                 {silence.startDate}
               </p>
             </div>
-            <div className="relative mt-3 self-start rounded-2xl rounded-tl-[4px] bg-white/95 px-2.5 py-1.5 text-[11px] font-semibold text-[#171323] shadow-sm">
+            <div className="relative mt-3 max-w-full self-start break-words rounded-2xl rounded-tl-[4px] bg-white/95 px-2.5 py-1.5 text-[10.5px] font-bold leading-snug text-[#171323] shadow-sm">
               <svg
                 viewBox="0 0 10 10"
                 aria-hidden="true"
@@ -129,7 +135,10 @@ export function Slide10DaysOfSilence({ data }: SlideProps) {
               >
                 <path d="M10,0 L0,0 C4,2 8,5 10,10 Z" />
               </svg>
-              <span className="italic opacity-75">{silence.startLabel}</span>
+              <span>&ldquo;{silence.pauseText}&rdquo;</span>
+              <span className="ml-1 whitespace-nowrap text-[9.5px] font-semibold text-[#178A86]">
+                — {pauseSenderName}
+              </span>
             </div>
           </motion.div>
 

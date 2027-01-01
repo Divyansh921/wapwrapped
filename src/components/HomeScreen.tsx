@@ -196,7 +196,7 @@ export function HomeScreen({
               transition={{ delay: 0.16, duration: 0.55 }}
               className="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base"
             >
-              Upload any exported WhatsApp chat (one-on-one or group) and turn it into 13 shareable, animated story cards — pick <strong className="text-white">any single year</strong> or your <strong className="text-white">entire chat history</strong>.
+              Upload any exported WhatsApp chat (one-on-one or group) and turn it into 14 shareable, animated story cards — pick <strong className="text-white">any single year</strong> or your <strong className="text-white">entire chat history</strong>.
             </motion.p>
 
             {/* HERO USP CARD: Airplane-Mode Privacy Guarantee */}
