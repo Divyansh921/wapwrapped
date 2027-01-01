@@ -1,0 +1,408 @@
+import { useState, useRef } from 'react';
+import { motion } from 'framer-motion';
+
+interface DummyCardSpec {
+  id: number;
+  title: string;
+  stat: string;
+  bg: string;
+  darkText?: boolean;
+  baseY: number;
+  preview: React.ReactNode;
+}
+
+const DUMMY_CARDS: DummyCardSpec[] = [
+  {
+    id: 1,
+    title: 'Cover',
+    stat: '2026',
+    baseY: 0,
+    bg: 'linear-gradient(160deg, #210B4F 0%, #5B23C4 56%, #B944AD 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center text-center">
+        <span className="text-[10px] font-semibold tracking-wide text-white/75">WhatsApp</span>
+        <span className="font-display mt-0.5 text-4xl font-extrabold leading-none tracking-[-0.05em] text-white">2026</span>
+        <span className="mt-1.5 rounded-full bg-[#F45CB8] px-3 py-0.5 text-[10px] font-bold text-white">Wrapped</span>
+      </div>
+    ),
+  },
+  {
+    id: 2,
+    title: 'Messages',
+    stat: '48,312',
+    baseY: 14,
+    bg: 'linear-gradient(165deg, #2D0E69 0%, #7438E8 48%, #DF4BA3 100%)',
+    preview: (
+      <div className="flex h-full flex-col justify-center gap-3 px-1">
+        <div className="text-center">
+          <p className="font-display text-3xl font-extrabold leading-none tracking-[-0.04em] text-white">48,312</p>
+          <p className="mt-1 text-[9px] text-white/70">texts this year</p>
+        </div>
+        <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/15 p-0.5">
+          <div className="h-full w-[54%] rounded-l-full bg-gradient-to-r from-[#35D6D0] to-[#A8E66A]" />
+          <div className="ml-0.5 h-full w-[46%] rounded-r-full bg-gradient-to-r from-[#F45CB8] to-[#FF8A45]" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 3,
+    title: 'First text',
+    stat: '14 Mar',
+    baseY: 28,
+    bg: 'linear-gradient(168deg, #35155A 0%, #7A32A3 48%, #D96C98 100%)',
+    preview: (
+      <div className="flex h-full flex-col justify-center gap-2 px-1">
+        <div className="w-[82%] rounded-xl rounded-tl-sm bg-white px-2.5 py-1.5 text-[9px] font-semibold text-[#171323]">
+          hey, right number?
+        </div>
+        <div className="w-[74%] self-end rounded-xl rounded-tr-sm bg-[#25D366] px-2.5 py-1.5 text-[9px] font-semibold text-[#0B1F14]">
+          yes! who&apos;s this?
+        </div>
+        <div className="w-[86%] rounded-xl rounded-tl-sm bg-white px-2.5 py-1.5 text-[9px] font-semibold text-[#171323]">
+          from the workshop!
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 4,
+    title: 'Peak hour',
+    stat: '11 PM',
+    baseY: 42,
+    darkText: true,
+    bg: 'linear-gradient(165deg, #FFF199 0%, #F5D85B 55%, #FFB450 100%)',
+    preview: (
+      <div className="flex h-full flex-col justify-end pb-3">
+        <div className="flex h-24 items-end gap-1 px-1">
+          {[18, 12, 22, 34, 48, 42, 62, 74, 88, 98, 84].map((h, idx) => (
+            <span
+              key={idx}
+              className="flex-1 rounded-full"
+              style={{
+                height: `${h}%`,
+                background: idx === 9 ? 'linear-gradient(180deg, #F45CB8, #7438E8)' : '#7438E8',
+                opacity: idx === 9 ? 1 : 0.65,
+              }}
+            />
+          ))}
+        </div>
+        <p className="mt-2 text-center font-display text-xs font-extrabold text-[#171323]">Most alive at 11 PM</p>
+      </div>
+    ),
+  },
+  {
+    id: 5,
+    title: 'Top emoji',
+    stat: '2,418',
+    baseY: 56,
+    bg: 'linear-gradient(162deg, #331066 0%, #7438E8 42%, #D4479F 78%, #FF8A45 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center gap-2">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-white/15 text-3xl">
+          😂
+        </div>
+        <p className="font-display text-lg font-extrabold text-white">2,418×</p>
+      </div>
+    ),
+  },
+  {
+    id: 6,
+    title: 'Monthly flow',
+    stat: 'Aug',
+    baseY: 70,
+    bg: 'linear-gradient(170deg, #171323 0%, #241954 46%, #1B546E 100%)',
+    preview: (
+      <div className="flex h-full flex-col justify-center gap-2 px-1">
+        <svg viewBox="0 0 140 70" className="h-16 w-full">
+          <defs>
+            <linearGradient id="fan-line" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#7438E8" />
+              <stop offset="55%" stopColor="#35D6D0" />
+              <stop offset="100%" stopColor="#F5D85B" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M4,52 C20,46 30,58 46,42 C62,26 72,38 88,12 C104,32 118,44 136,28"
+            fill="none"
+            stroke="url(#fan-line)"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
+          <circle cx="88" cy="12" r="5" fill="#F5D85B" />
+        </svg>
+        <p className="text-center font-display text-xs font-bold text-[#A8E66A]">6,420 in Aug</p>
+      </div>
+    ),
+  },
+  {
+    id: 7,
+    title: 'Who started',
+    stat: '64%',
+    baseY: 82,
+    bg: 'linear-gradient(164deg, #2E105E 0%, #6A28B0 50%, #C6439C 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center">
+        <svg viewBox="0 0 100 100" className="h-20 w-20">
+          <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="14" />
+          <circle
+            cx="50"
+            cy="50"
+            r="34"
+            fill="none"
+            stroke="#F45CB8"
+            strokeWidth="14"
+            strokeDasharray="136 220"
+            strokeLinecap="round"
+            transform="rotate(-90 50 50)"
+          />
+          <circle
+            cx="50"
+            cy="50"
+            r="34"
+            fill="none"
+            stroke="#35D6D0"
+            strokeWidth="14"
+            strokeDasharray="62 220"
+            strokeLinecap="round"
+            transform="rotate(148 50 50)"
+          />
+          <text x="50" y="54" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="800" fontFamily="Sora, sans-serif">
+            64%
+          </text>
+        </svg>
+      </div>
+    ),
+  },
+  {
+    id: 8,
+    title: 'Longest night',
+    stat: '4h 37m',
+    baseY: 94,
+    bg: 'linear-gradient(180deg, #090617 0%, #1F1548 54%, #632784 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center gap-1.5 text-center">
+        <span className="text-xl">🌙</span>
+        <p className="font-display text-2xl font-extrabold leading-none text-white">4h 37m</p>
+        <p className="rounded-md bg-white/10 px-2 py-0.5 font-mono-clock text-[8.5px] font-bold text-[#F5D85B]">
+          11:54 PM → 4:31 AM
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: 9,
+    title: 'Late hours',
+    stat: '1,932',
+    baseY: 106,
+    bg: 'linear-gradient(180deg, #120C29 0%, #3B1E75 55%, #A23799 100%)',
+    preview: (
+      <div className="flex h-full flex-col justify-end pb-3">
+        <div className="flex h-20 items-end justify-between gap-2 px-2">
+          {[94, 72, 42, 22, 12].map((h, idx) => (
+            <span
+              key={idx}
+              className="flex-1 rounded-t-lg"
+              style={{
+                height: `${h}%`,
+                background: idx === 0 ? 'linear-gradient(180deg, #F5D85B, #F45CB8)' : 'linear-gradient(180deg, #F45CB8, #7438E8)',
+              }}
+            />
+          ))}
+        </div>
+        <p className="mt-1.5 text-center font-display text-[11px] font-bold text-white/85">12 AM – 4 AM</p>
+      </div>
+    ),
+  },
+  {
+    id: 10,
+    title: 'Silence gap',
+    stat: '11 days',
+    baseY: 118,
+    bg: 'linear-gradient(166deg, #241242 0%, #59228A 50%, #DC52A3 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
+        <p className="font-display text-4xl font-extrabold leading-none text-white">11</p>
+        <p className="text-[10px] font-semibold text-white/75">days of silence</p>
+        <div className="flex w-full items-center gap-1 px-3">
+          <span className="h-2 w-2 rounded-full bg-[#35D6D0]" />
+          <span className="h-[2px] flex-1 bg-white/35" />
+          <span className="h-2 w-2 rounded-full bg-[#F45CB8]" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 11,
+    title: 'Double texts',
+    stat: '412×',
+    baseY: 129,
+    bg: 'linear-gradient(164deg, #1A1240 0%, #4C259D 55%, #8E379B 100%)',
+    preview: (
+      <div className="flex h-full flex-col justify-center gap-2 px-1">
+        <div>
+          <p className="font-display text-lg font-extrabold text-[#35D6D0]">412</p>
+          <div className="mt-1 h-2 w-[92%] rounded-full bg-gradient-to-r from-[#35D6D0] to-[#A8E66A]" />
+        </div>
+        <div>
+          <p className="font-display text-lg font-extrabold text-[#F5D85B]">187</p>
+          <div className="mt-1 h-2 w-[44%] rounded-full bg-gradient-to-r from-[#F5D85B] to-[#FF8A45]" />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 12,
+    title: 'Feelings',
+    stat: '3× more',
+    baseY: 140,
+    bg: 'linear-gradient(164deg, #1B1342 0%, #2B4EB5 58%, #8F379E 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center gap-1.5 text-center">
+        <div className="flex h-12 items-end gap-2">
+          <span className="h-4 w-2.5 rounded-t-full bg-[#35D6D0]" />
+          <span className="h-12 w-2.5 rounded-t-full bg-[#F45CB8]" />
+          <span className="h-3 w-2.5 rounded-t-full bg-[#35D6D0]" />
+          <span className="h-9 w-2.5 rounded-t-full bg-[#F45CB8]" />
+        </div>
+        <p className="font-display text-sm font-extrabold text-[#F5D85B]">3× more</p>
+      </div>
+    ),
+  },
+  {
+    id: 13,
+    title: 'Verdict',
+    stat: '3 AM',
+    baseY: 150,
+    bg: 'linear-gradient(164deg, #271055 0%, #6F24B8 46%, #D9578E 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center text-center">
+        <span className="text-2xl">🌙</span>
+        <p className="mt-1.5 font-display text-xs font-extrabold text-white">3 AM Confidants</p>
+      </div>
+    ),
+  },
+  {
+    id: 14,
+    title: 'Outro',
+    stat: '2027',
+    baseY: 160,
+    bg: 'linear-gradient(164deg, #210B4F 0%, #7438E8 45%, #E86A7F 100%)',
+    preview: (
+      <div className="flex h-full flex-col items-center justify-center text-center">
+        <p className="font-display text-sm font-extrabold leading-tight text-white">More chats ahead</p>
+        <span className="mt-1.5 rounded-full bg-white px-2.5 py-0.5 text-[8.5px] font-bold text-[#210B4F]">
+          Share
+        </span>
+      </div>
+    ),
+  },
+];
+
+interface HomeCardFanProps {
+  onCardClick?: () => void;
+}
+
+export function HomeCardFan({ onCardClick }: HomeCardFanProps) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch' || !trackRef.current) return;
+    const rect = trackRef.current.getBoundingClientRect();
+    const rel = (e.clientX - rect.left) / rect.width;
+    const idx = Math.max(0, Math.min(DUMMY_CARDS.length - 1, Math.floor(rel * DUMMY_CARDS.length)));
+    setHoveredIndex(idx);
+  };
+
+  return (
+    <div
+      ref={trackRef}
+      onMouseLeave={() => setHoveredIndex(null)}
+      onPointerMove={handlePointerMove}
+      onPointerUp={() => setHoveredIndex(null)}
+      className="pointer-events-auto relative h-[285px] w-full select-none overflow-x-clip overflow-y-visible sm:h-[310px] lg:h-[330px]"
+    >
+      <div
+        className="relative h-full w-full"
+        style={{ perspective: '1400px' }}
+      >
+        {DUMMY_CARDS.map((card, i) => {
+          const isAnyHovered = hoveredIndex !== null;
+          const dist = hoveredIndex === null ? 99 : Math.abs(i - hoveredIndex);
+
+          // Pure vertical glide along each card's own locked side-view axis.
+          // NEVER changes rotateY, NEVER changes zIndex, NEVER pops to front or flips.
+          let waveLift = 0;
+          if (isAnyHovered) {
+            if (dist === 0) waveLift = -52;
+            else if (dist === 1) waveLift = -30;
+            else if (dist === 2) waveLift = -14;
+            else if (dist === 3) waveLift = -5;
+          }
+
+          const leftPct = 0.2 + (i / (DUMMY_CARDS.length - 1)) * 84.5;
+
+          return (
+            <motion.button
+              key={card.id}
+              type="button"
+              onMouseEnter={() => setHoveredIndex(i)}
+              onFocus={() => setHoveredIndex(i)}
+              onBlur={() => setHoveredIndex(null)}
+              onClick={onCardClick}
+              aria-label={`Story card ${card.id}: ${card.title}`}
+              initial={false}
+              animate={{
+                y: card.baseY + waveLift,
+                rotateY: -22,
+                rotateZ: -1.5,
+                skewY: -4,
+              }}
+              transition={{
+                type: 'spring',
+                stiffness: 92,
+                damping: 22,
+                mass: 1.05,
+              }}
+              style={{
+                background: card.bg,
+                transformOrigin: 'bottom center',
+                left: `${leftPct}%`,
+                bottom: '-22px',
+                // Permanently locked layer order — right neighbor always overlaps left card like a real fanned deck
+                zIndex: i + 1,
+                boxShadow:
+                  dist === 0
+                    ? '-10px 14px 34px rgba(10, 4, 24, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.24)'
+                    : '-8px 10px 26px rgba(10, 4, 24, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.13)',
+              }}
+              className={`group absolute flex h-[272px] w-[166px] cursor-pointer flex-col justify-between overflow-hidden rounded-[18px] p-3.5 text-left focus:outline-none sm:h-[296px] sm:w-[192px] lg:h-[314px] lg:w-[214px] ${
+                card.darkText ? 'text-[#171323]' : 'text-white'
+              }`}
+            >
+              {/* Top edge label & subtle stat */}
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="truncate text-[11px] font-semibold tracking-tight opacity-95">
+                  {card.title}
+                </span>
+                <span className="shrink-0 font-mono-clock text-[10px] font-semibold opacity-75">
+                  {card.stat}
+                </span>
+              </div>
+
+              {/* Miniature authentic card body */}
+              <div className="relative z-10 flex-1 py-2">{card.preview}</div>
+
+              {/* Subtle cardstock sheen */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/26"
+              />
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

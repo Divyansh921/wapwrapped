@@ -41,9 +41,6 @@ function getInitialNames(): ParticipantNames {
 }
 
 function getInitialMode(): 'home' | 'story' {
-  if (typeof window === 'undefined') return 'home';
-  const params = new URLSearchParams(window.location.search);
-  if (params.get('demo') === '1' || params.has('slide')) return 'story';
   return 'home';
 }
 
@@ -139,16 +136,6 @@ export default function App() {
     },
     []
   );
-
-  const handleStartDemo = useCallback(() => {
-    setUploadedChat(null);
-    setDisplayNamesOverride(null);
-    setCurrentIndex(0);
-    setDirection(1);
-    setIsPlaying(false);
-    setProgress(1);
-    setMode('story');
-  }, []);
 
   const handleGoHome = useCallback(() => {
     setIsPlaying(false);
@@ -475,7 +462,6 @@ export default function App() {
       <HomeScreen
         initialParsedChat={uploadedChat}
         onStartWrapped={handleStartWrapped}
-        onStartDemo={handleStartDemo}
       />
     );
   }
