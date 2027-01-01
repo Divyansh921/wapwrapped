@@ -43,7 +43,7 @@ export function SlideOverview({ open, currentIndex, onClose, onSelect }: SlideOv
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className="relative w-full max-w-md overflow-hidden rounded-[28px] border border-white/15 bg-[#1B1530]/95 p-5 text-white shadow-2xl"
+            className="no-scrollbar relative max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-[28px] border border-white/15 bg-[#1B1530]/95 p-4 text-white shadow-2xl sm:p-5"
           >
             <div className="mb-4 flex items-center justify-between">
               <div>

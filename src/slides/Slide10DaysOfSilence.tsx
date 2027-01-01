@@ -112,7 +112,7 @@ export function Slide10DaysOfSilence({ data }: SlideProps) {
           <span className="relative z-10 h-4 w-4 shrink-0 rounded-full border-2 border-white bg-[#F45CB8] shadow-[0_0_16px_rgba(244,92,184,0.85)]" />
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
           <motion.div
             initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}

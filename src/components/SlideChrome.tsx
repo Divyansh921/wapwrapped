@@ -41,7 +41,7 @@ export function SlideChrome({
       onClick={(e) => e.stopPropagation()}
     >
       {/* Segmented story progress bars */}
-      <div className="flex items-center gap-1" role="tablist" aria-label="Wrapped slides">
+      <div className="flex items-center gap-[3px] sm:gap-1" role="tablist" aria-label="Wrapped slides">
         {Array.from({ length: total }).map((_, i) => {
           const isPast = i < currentIndex;
           const isActive = i === currentIndex;
@@ -78,10 +78,10 @@ export function SlideChrome({
           <span className="inline-block h-2 w-2 rounded-full bg-gradient-to-tr from-[#7438E8] via-[#F45CB8] to-[#FF8A45] shadow-[0_0_8px_rgba(244,92,184,0.8)]" />
           <span className="font-heading tracking-tight">WapWrapped</span>
           {scopeBadgeLabel && (
-            <>
+            <span className="hidden items-center gap-1.5 min-[360px]:inline-flex">
               <span className="opacity-45">·</span>
-              <span className="max-w-[74px] truncate font-bold opacity-90">{scopeBadgeLabel}</span>
-            </>
+              <span className="max-w-[70px] truncate font-bold opacity-90">{scopeBadgeLabel}</span>
+            </span>
           )}
         </div>
 

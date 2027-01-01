@@ -106,7 +106,7 @@ export function Slide12EmotionalDept({ data }: SlideProps) {
                       transformOrigin: 'bottom',
                       background: 'linear-gradient(180deg, #35D6D0 0%, #4E7CFF 100%)',
                     }}
-                    className="w-5 rounded-t-full rounded-b-md shadow-[0_0_14px_rgba(53,214,208,0.45)]"
+                    className="w-4 rounded-t-full rounded-b-md shadow-[0_0_14px_rgba(53,214,208,0.45)] sm:w-5"
                   />
                 </div>
                 <div className="flex h-full flex-col items-center justify-end">
@@ -127,7 +127,7 @@ export function Slide12EmotionalDept({ data }: SlideProps) {
                       transformOrigin: 'bottom',
                       background: 'linear-gradient(180deg, #FF74C6 0%, #F45CB8 55%, #7438E8 100%)',
                     }}
-                    className="w-5 rounded-t-full rounded-b-md shadow-[0_0_14px_rgba(244,92,184,0.45)]"
+                    className="w-4 rounded-t-full rounded-b-md shadow-[0_0_14px_rgba(244,92,184,0.45)] sm:w-5"
                   />
                 </div>
               </div>

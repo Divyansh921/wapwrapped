@@ -481,12 +481,13 @@ export default function App() {
         style={{ background: currentSlide.ambientGlow }}
       />
 
+      {/* Desktop Previous Button */}
       <button
         type="button"
         onClick={goPrev}
         disabled={currentIndex === 0}
         aria-label="Previous slide"
-        className="relative z-20 mr-5 hidden h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-25 sm:flex"
+        className="relative z-20 mr-2.5 hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-25 sm:flex lg:mr-5 lg:h-12 lg:w-12"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
@@ -521,19 +522,20 @@ export default function App() {
             exit="exit"
             transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             aria-label={`Slide ${currentSlide.id}: ${currentSlide.label}`}
-            className="h-full w-full"
+            className="ww-scroll-touch no-scrollbar h-full w-full overflow-y-auto"
           >
             {renderSlide()}
           </motion.section>
         </AnimatePresence>
       </div>
 
+      {/* Desktop Next Button */}
       <button
         type="button"
         onClick={goNext}
         disabled={currentIndex === SLIDES_META.length - 1}
         aria-label="Next slide"
-        className="relative z-20 ml-5 hidden h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-25 sm:flex"
+        className="relative z-20 ml-2.5 hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition hover:scale-105 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-25 sm:flex lg:ml-5 lg:h-12 lg:w-12"
       >
         <ChevronRight className="h-5 w-5" />
       </button>

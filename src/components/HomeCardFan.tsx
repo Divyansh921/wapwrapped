@@ -316,93 +316,132 @@ export function HomeCardFan({ onCardClick }: HomeCardFanProps) {
   };
 
   return (
-    <div
-      ref={trackRef}
-      onMouseLeave={() => setHoveredIndex(null)}
-      onPointerMove={handlePointerMove}
-      onPointerUp={() => setHoveredIndex(null)}
-      className="pointer-events-auto relative h-[285px] w-full select-none overflow-x-clip overflow-y-visible sm:h-[310px] lg:h-[330px]"
-    >
-      <div
-        className="relative h-full w-full"
-        style={{ perspective: '1400px' }}
-      >
-        {DUMMY_CARDS.map((card, i) => {
-          const isAnyHovered = hoveredIndex !== null;
-          const dist = hoveredIndex === null ? 99 : Math.abs(i - hoveredIndex);
-
-          // Pure vertical glide along each card's own locked side-view axis.
-          // NEVER changes rotateY, NEVER changes zIndex, NEVER pops to front or flips.
-          let waveLift = 0;
-          if (isAnyHovered) {
-            if (dist === 0) waveLift = -52;
-            else if (dist === 1) waveLift = -30;
-            else if (dist === 2) waveLift = -14;
-            else if (dist === 3) waveLift = -5;
-          }
-
-          const leftPct = 0.2 + (i / (DUMMY_CARDS.length - 1)) * 84.5;
-
-          return (
-            <motion.button
-              key={card.id}
-              type="button"
-              onMouseEnter={() => setHoveredIndex(i)}
-              onFocus={() => setHoveredIndex(i)}
-              onBlur={() => setHoveredIndex(null)}
-              onClick={onCardClick}
-              aria-label={`Story card ${card.id}: ${card.title}`}
-              initial={false}
-              animate={{
-                y: card.baseY + waveLift,
-                rotateY: -22,
-                rotateZ: -1.5,
-                skewY: -4,
-              }}
-              transition={{
-                type: 'spring',
-                stiffness: 92,
-                damping: 22,
-                mass: 1.05,
-              }}
-              style={{
-                background: card.bg,
-                transformOrigin: 'bottom center',
-                left: `${leftPct}%`,
-                bottom: '-22px',
-                // Permanently locked layer order — right neighbor always overlaps left card like a real fanned deck
-                zIndex: i + 1,
-                boxShadow:
-                  dist === 0
-                    ? '-10px 14px 34px rgba(10, 4, 24, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.24)'
-                    : '-8px 10px 26px rgba(10, 4, 24, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.13)',
-              }}
-              className={`group absolute flex h-[272px] w-[166px] cursor-pointer flex-col justify-between overflow-hidden rounded-[18px] p-3.5 text-left focus:outline-none sm:h-[296px] sm:w-[192px] lg:h-[314px] lg:w-[214px] ${
-                card.darkText ? 'text-[#171323]' : 'text-white'
-              }`}
-            >
-              {/* Top edge label & subtle stat */}
-              <div className="relative z-10 flex items-center justify-between gap-2">
-                <span className="truncate text-[11px] font-semibold tracking-tight opacity-95">
-                  {card.title}
-                </span>
-                <span className="shrink-0 font-mono-clock text-[10px] font-semibold opacity-75">
-                  {card.stat}
-                </span>
-              </div>
-
-              {/* Miniature authentic card body */}
-              <div className="relative z-10 flex-1 py-2">{card.preview}</div>
-
-              {/* Subtle cardstock sheen */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/26"
-              />
-            </motion.button>
-          );
-        })}
+    <>
+      {/* Mobile / Narrow Phone (<768px): smooth horizontal scrollable strip of all 14 cards */}
+      <div className="ww-scroll-touch no-scrollbar flex w-full snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 md:hidden">
+        {DUMMY_CARDS.map((card) => (
+          <button
+            key={card.id}
+            type="button"
+            onClick={onCardClick}
+            aria-label={`Story card ${card.id}: ${card.title}`}
+            style={{
+              background: card.bg,
+              boxShadow:
+                '0 12px 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14)',
+            }}
+            className={`relative flex h-[212px] w-[142px] shrink-0 cursor-pointer snap-start flex-col justify-between overflow-hidden rounded-[18px] p-3 text-left transition active:scale-[0.97] ${
+              card.darkText ? 'text-[#171323]' : 'text-white'
+            }`}
+          >
+            <div className="relative z-10 flex items-center justify-between gap-1.5">
+              <span className="truncate text-[10.5px] font-semibold tracking-tight opacity-95">
+                {card.title}
+              </span>
+              <span className="shrink-0 font-mono-clock text-[9px] font-semibold opacity-75">
+                {card.stat}
+              </span>
+            </div>
+            <div className="relative z-10 flex flex-1 scale-[0.82] items-center justify-center">
+              {card.preview}
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/26"
+            />
+          </button>
+        ))}
       </div>
-    </div>
+
+      {/* Tablet Landscape & Desktop (>=768px): locked side-view descending wave fan */}
+      <div
+        ref={trackRef}
+        onMouseLeave={() => setHoveredIndex(null)}
+        onPointerMove={handlePointerMove}
+        onPointerUp={() => setHoveredIndex(null)}
+        className="pointer-events-auto relative hidden h-[280px] w-full select-none overflow-x-clip overflow-y-visible md:block lg:h-[330px]"
+      >
+        <div
+          className="relative h-full w-full"
+          style={{ perspective: '1400px' }}
+        >
+          {DUMMY_CARDS.map((card, i) => {
+            const isAnyHovered = hoveredIndex !== null;
+            const dist = hoveredIndex === null ? 99 : Math.abs(i - hoveredIndex);
+
+            // Pure vertical glide along each card's own locked side-view axis.
+            let waveLift = 0;
+            if (isAnyHovered) {
+              if (dist === 0) waveLift = -52;
+              else if (dist === 1) waveLift = -30;
+              else if (dist === 2) waveLift = -14;
+              else if (dist === 3) waveLift = -5;
+            }
+
+            const leftPct = 0.2 + (i / (DUMMY_CARDS.length - 1)) * 84.2;
+
+            return (
+              <motion.button
+                key={card.id}
+                type="button"
+                onMouseEnter={() => setHoveredIndex(i)}
+                onFocus={() => setHoveredIndex(i)}
+                onBlur={() => setHoveredIndex(null)}
+                onClick={onCardClick}
+                aria-label={`Story card ${card.id}: ${card.title}`}
+                initial={false}
+                animate={{
+                  y: card.baseY + waveLift,
+                  rotateY: -22,
+                  rotateZ: -1.5,
+                  skewY: -4,
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 92,
+                  damping: 22,
+                  mass: 1.05,
+                }}
+                style={{
+                  background: card.bg,
+                  transformOrigin: 'bottom center',
+                  left: `${leftPct}%`,
+                  bottom: '-22px',
+                  width: 'clamp(168px, 15.2vw, 260px)',
+                  height: 'clamp(260px, 21.5vw, 352px)',
+                  zIndex: i + 1,
+                  boxShadow:
+                    dist === 0
+                      ? '-10px 14px 34px rgba(10, 4, 24, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.24)'
+                      : '-8px 10px 26px rgba(10, 4, 24, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.13)',
+                }}
+                className={`group absolute flex cursor-pointer flex-col justify-between overflow-hidden rounded-[18px] p-3.5 text-left focus:outline-none ${
+                  card.darkText ? 'text-[#171323]' : 'text-white'
+                }`}
+              >
+                {/* Top edge label & subtle stat */}
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="truncate text-[11px] font-semibold tracking-tight opacity-95">
+                    {card.title}
+                  </span>
+                  <span className="shrink-0 font-mono-clock text-[10px] font-semibold opacity-75">
+                    {card.stat}
+                  </span>
+                </div>
+
+                {/* Miniature authentic card body */}
+                <div className="relative z-10 flex-1 py-2">{card.preview}</div>
+
+                {/* Subtle cardstock sheen */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/26"
+                />
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    </>
   );
 }

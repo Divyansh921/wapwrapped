@@ -120,7 +120,7 @@ export function Slide04FavouriteTime({ data }: SlideProps) {
         transition={{ delay: 0.2, duration: 0.5 }}
         className="relative z-10 rounded-[28px] border border-[#171323]/10 bg-[#171323]/[0.07] px-3 pb-3.5 pt-8 shadow-inner backdrop-blur-sm"
       >
-        <div className="relative flex h-44 items-end justify-between gap-[3px] sm:h-48">
+        <div className="relative flex h-40 items-end justify-between gap-[2px] sm:h-48 sm:gap-[3px]">
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 border-t border-dashed border-[#171323]/15" />
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-1/2 border-t border-dashed border-[#171323]/15" />
 

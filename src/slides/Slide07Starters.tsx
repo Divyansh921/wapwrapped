@@ -84,7 +84,7 @@ export function Slide07Starters({ data }: SlideProps) {
             width={SIZE}
             height={SIZE}
             viewBox={`0 0 ${SIZE} ${SIZE}`}
-            className="relative drop-shadow-[0_18px_36px_rgba(23,19,35,0.42)]"
+            className="relative h-auto w-full max-w-[216px] drop-shadow-[0_18px_36px_rgba(23,19,35,0.42)] sm:max-w-[240px]"
             role="img"
             aria-label={`${names.them} started ${themPct}% and ${names.you} started ${youPct}% of conversations`}
           >

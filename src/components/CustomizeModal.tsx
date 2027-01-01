@@ -48,7 +48,7 @@ export function CustomizeModal({ open, names, onClose, onSave }: CustomizeModalP
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-            className="relative w-full max-w-sm overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-br from-[#2B1754] via-[#1C1433] to-[#2B163C] p-6 text-white shadow-2xl"
+            className="no-scrollbar relative max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-[28px] border border-white/15 bg-gradient-to-br from-[#2B1754] via-[#1C1433] to-[#2B163C] p-5 text-white shadow-2xl sm:p-6"
           >
             <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-[#F45CB8]/25 blur-2xl" />
             <div className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-[#7438E8]/35 blur-2xl" />

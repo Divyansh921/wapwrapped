@@ -90,7 +90,7 @@ export function HomeScreen({
         if (e.currentTarget === e.target) setIsDragging(false);
       }}
       onDrop={handleDrop}
-      className="relative flex h-[100dvh] w-screen flex-col justify-between overflow-hidden text-[#F4F4F5]"
+      className="ww-home-shell no-scrollbar relative flex w-screen flex-col justify-between text-[#F4F4F5]"
       style={{
         background:
           'radial-gradient(65% 58% at 18% 82%, rgba(255, 255, 255, 0.05) 0%, transparent 66%), radial-gradient(55% 52% at 86% 18%, rgba(255, 255, 255, 0.035) 0%, transparent 66%), linear-gradient(162deg, #0D0D0F 0%, #161618 52%, #101012 100%)',
@@ -177,7 +177,7 @@ export function HomeScreen({
       />
 
       {/* Minimal top navbar */}
-      <header className="relative z-30 flex items-center justify-between px-6 pt-5 sm:px-10 sm:pt-6">
+      <header className="relative z-30 flex items-center justify-between px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-[max(1.25rem,env(safe-area-inset-top))] sm:px-10 sm:pt-6">
         <span
           className="text-[15px] font-bold tracking-[-0.02em] text-[#F4F4F5]"
           style={{ fontFamily: "'Plus Jakarta Sans', 'Inter', sans-serif" }}
@@ -185,7 +185,7 @@ export function HomeScreen({
           WapWrapped
         </span>
 
-        <nav className="flex items-center gap-7 text-[13px] font-medium text-[#A1A1AA]">
+        <nav className="flex items-center gap-5 text-[13px] font-medium text-[#A1A1AA] sm:gap-7">
           <button
             type="button"
             onClick={openFilePicker}
@@ -204,17 +204,17 @@ export function HomeScreen({
       </header>
 
       {/* Balanced Hero Band */}
-      <section className="relative z-20 mx-auto grid w-full max-w-[1320px] flex-1 items-center gap-8 px-6 py-4 sm:px-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+      <section className="relative z-20 mx-auto grid w-full max-w-[1320px] flex-1 items-center gap-6 px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] py-6 sm:px-10 sm:py-5 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-4">
         {/* Left: Crisp monochrome Newsreader editorial headline */}
         <div className="flex flex-col items-start justify-center">
           <h1
-            className="text-[clamp(3.1rem,6.2vw,5.25rem)] font-normal leading-[1.06] tracking-[-0.028em]"
+            className="text-[clamp(2.55rem,8vw,5.25rem)] font-normal leading-[1.06] tracking-[-0.028em]"
             style={{ fontFamily: "'Newsreader', Georgia, serif" }}
           >
             <span className="block text-[#F4F4F5]">Your WhatsApp</span>
             <span className="block text-[#7A7A80]">chat, unwrapped</span>
           </h1>
-          <p className="mt-4 max-w-[44ch] text-[14.5px] font-normal leading-[1.55] text-[#8E8E93]">
+          <p className="mt-3.5 max-w-[44ch] text-[14px] font-normal leading-[1.55] text-[#8E8E93] sm:mt-4 sm:text-[14.5px]">
             One story for every chat, running{' '}
             <strong className="font-semibold text-[#F4F4F5]">100% offline</strong>.
             Turn on Airplane Mode and try it.
@@ -222,7 +222,7 @@ export function HomeScreen({
         </div>
 
         {/* Right: Sleek monochrome black & grey drop box */}
-        <div className="w-full max-w-[400px] lg:justify-self-end">
+        <div className="w-full max-w-[420px] md:max-w-[440px] lg:max-w-[400px] lg:justify-self-end">
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -314,7 +314,7 @@ export function HomeScreen({
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-sm rounded-3xl border border-white/12 bg-[#161618] p-6 text-[#F4F4F5] shadow-2xl"
+              className="no-scrollbar max-h-[90dvh] w-full max-w-sm overflow-y-auto rounded-3xl border border-white/12 bg-[#161618] p-5 text-[#F4F4F5] shadow-2xl sm:p-6"
             >
               <div className="flex items-start justify-between gap-3">
                 <h2
@@ -359,7 +359,7 @@ export function HomeScreen({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 10, scale: 0.96 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-md rounded-3xl border border-white/12 bg-[#161618] p-7 text-[#F4F4F5] shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
+              className="no-scrollbar max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-white/12 bg-[#161618] p-5 text-[#F4F4F5] shadow-[0_32px_90px_rgba(0,0,0,0.75)] sm:p-7"
             >
               <div className="flex items-start justify-between gap-3 border-b border-white/10 pb-4">
                 <div className="min-w-0">
