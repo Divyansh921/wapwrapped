@@ -204,17 +204,17 @@ export function HomeScreen({
       </header>
 
       {/* Balanced Hero Band */}
-      <section className="relative z-20 mx-auto grid w-full max-w-[1320px] flex-1 items-center gap-6 px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] py-6 sm:px-10 sm:py-5 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-4">
+      <section className="relative z-20 mx-auto grid w-full max-w-[1320px] flex-1 items-center gap-5 px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pb-4 pt-5 sm:gap-6 sm:px-10 sm:py-5 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-4">
         {/* Left: Crisp monochrome Newsreader editorial headline */}
         <div className="flex flex-col items-start justify-center">
           <h1
-            className="text-[clamp(2.55rem,8vw,5.25rem)] font-normal leading-[1.06] tracking-[-0.028em]"
+            className="text-[clamp(2.35rem,9vw,5.25rem)] font-normal leading-[1.06] tracking-[-0.028em]"
             style={{ fontFamily: "'Newsreader', Georgia, serif" }}
           >
             <span className="block text-[#F4F4F5]">Your WhatsApp</span>
             <span className="block text-[#7A7A80]">chat, unwrapped</span>
           </h1>
-          <p className="mt-3.5 max-w-[46ch] text-[14px] font-normal leading-[1.6] text-[#8E8E93] sm:mt-4 sm:text-[14.5px]">
+          <p className="mt-3 max-w-[46ch] text-[13.5px] font-normal leading-[1.58] text-[#8E8E93] sm:mt-4 sm:text-[14.5px]">
             Turn any exported WhatsApp chat into shareable story cards with top emojis, late night talks, monthly peaks, and your chat verdict.
             <br className="hidden sm:block" />{' '}
             Runs <strong className="font-semibold text-[#F4F4F5]">100% offline</strong>. Turn on Airplane Mode and try it.
@@ -230,7 +230,7 @@ export function HomeScreen({
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            className={`rounded-[20px] border p-5 backdrop-blur-md transition sm:p-6 ${
+            className={`rounded-[18px] border p-4 backdrop-blur-md transition sm:rounded-[20px] sm:p-6 ${
               isDragging
                 ? 'border-white/45 bg-[#202024]/90'
                 : 'border-white/[0.11] bg-[#161618]/86'
@@ -238,10 +238,10 @@ export function HomeScreen({
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#F4F4F5]">
+                <h2 className="text-[14.5px] font-semibold tracking-[-0.01em] text-[#F4F4F5] sm:text-[15px]">
                   {isParsing ? 'Reading chat locally…' : 'Drop your exported chat'}
                 </h2>
-                <p className="mt-0.5 text-[12px] text-[#7E7E85]">
+                <p className="mt-0.5 text-[11.5px] text-[#7E7E85] sm:text-[12px]">
                   Android or iOS &middot; .txt or .zip
                 </p>
               </div>
@@ -258,12 +258,12 @@ export function HomeScreen({
               type="button"
               disabled={isParsing}
               onClick={openFilePicker}
-              className="mt-4 flex w-full cursor-pointer flex-col items-center justify-center rounded-[14px] border border-dashed border-white/[0.16] bg-[#0F0F11]/85 px-4 py-5 text-center transition hover:border-white/32 hover:bg-[#19191C] disabled:opacity-60"
+              className="mt-3.5 flex w-full cursor-pointer flex-col items-center justify-center rounded-[13px] border border-dashed border-white/[0.16] bg-[#0F0F11]/85 px-4 py-3.5 text-center transition hover:border-white/32 hover:bg-[#19191C] disabled:opacity-60 sm:mt-4 sm:rounded-[14px] sm:py-5"
             >
-              <span className="text-[13px] font-medium text-[#E4E4E7]">
+              <span className="text-[12.5px] font-medium text-[#E4E4E7] sm:text-[13px]">
                 Drag file here, or click to browse
               </span>
-              <span className="mt-1 text-[11px] text-[#71717A]">
+              <span className="mt-0.5 text-[10.5px] text-[#71717A] sm:mt-1 sm:text-[11px]">
                 Parsed privately inside this browser
               </span>
             </button>
@@ -272,7 +272,7 @@ export function HomeScreen({
               type="button"
               disabled={isParsing}
               onClick={openFilePicker}
-              className="mt-4 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F4F4F5] px-4 text-[13px] font-semibold text-[#111113] transition hover:bg-white active:scale-[0.98] disabled:opacity-60"
+              className="mt-3.5 flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F4F4F5] px-4 text-[13px] font-semibold text-[#111113] transition hover:bg-white active:scale-[0.98] disabled:opacity-60 sm:mt-4"
             >
               <span>{isParsing ? 'Reading file…' : 'Upload .txt or .zip'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -282,7 +282,7 @@ export function HomeScreen({
               <p className="mt-3 text-[12px] font-medium text-[#D4D4D8]">{error}</p>
             )}
 
-            <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-3 text-[10.5px] font-medium text-[#71717A]">
+            <div className="mt-3.5 flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-[10px] font-medium text-[#71717A] sm:mt-4 sm:pt-3 sm:text-[10.5px]">
               <span>01 Export chat</span>
               <span className="text-white/15">&middot;</span>
               <span>02 Without media</span>

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 
 interface DummyCardSpec {
@@ -7,7 +7,8 @@ interface DummyCardSpec {
   stat: string;
   bg: string;
   darkText?: boolean;
-  baseY: number;
+  mobileKeep?: boolean;
+  tabletKeep?: boolean;
   preview: React.ReactNode;
 }
 
@@ -16,13 +17,14 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 1,
     title: 'Cover',
     stat: '2026',
-    baseY: 0,
+    mobileKeep: true,
+    tabletKeep: true,
     bg: 'linear-gradient(160deg, #210B4F 0%, #5B23C4 56%, #B944AD 100%)',
     preview: (
       <div className="flex h-full flex-col items-center justify-center text-center">
-        <span className="text-[10px] font-semibold tracking-wide text-white/75">WhatsApp</span>
-        <span className="font-display mt-0.5 text-4xl font-extrabold leading-none tracking-[-0.05em] text-white">2026</span>
-        <span className="mt-1.5 rounded-full bg-[#F45CB8] px-3 py-0.5 text-[10px] font-bold text-white">Wrapped</span>
+        <span className="text-[9px] font-semibold tracking-wide text-white/75 sm:text-[10px]">WhatsApp</span>
+        <span className="font-display mt-0.5 text-3xl font-extrabold leading-none tracking-[-0.05em] text-white sm:text-4xl">2026</span>
+        <span className="mt-1.5 rounded-full bg-[#F45CB8] px-2.5 py-0.5 text-[9px] font-bold text-white sm:px-3 sm:text-[10px]">Wrapped</span>
       </div>
     ),
   },
@@ -30,15 +32,16 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 2,
     title: 'Messages',
     stat: '48,312',
-    baseY: 14,
+    mobileKeep: true,
+    tabletKeep: true,
     bg: 'linear-gradient(165deg, #2D0E69 0%, #7438E8 48%, #DF4BA3 100%)',
     preview: (
-      <div className="flex h-full flex-col justify-center gap-3 px-1">
+      <div className="flex h-full flex-col justify-center gap-2.5 px-0.5 sm:gap-3 sm:px-1">
         <div className="text-center">
-          <p className="font-display text-3xl font-extrabold leading-none tracking-[-0.04em] text-white">48,312</p>
-          <p className="mt-1 text-[9px] text-white/70">texts this year</p>
+          <p className="font-display text-2xl font-extrabold leading-none tracking-[-0.04em] text-white sm:text-3xl">48,312</p>
+          <p className="mt-1 text-[8px] text-white/70 sm:text-[9px]">texts this year</p>
         </div>
-        <div className="flex h-3 w-full overflow-hidden rounded-full bg-white/15 p-0.5">
+        <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-white/15 p-0.5 sm:h-3">
           <div className="h-full w-[54%] rounded-l-full bg-gradient-to-r from-[#35D6D0] to-[#A8E66A]" />
           <div className="ml-0.5 h-full w-[46%] rounded-r-full bg-gradient-to-r from-[#F45CB8] to-[#FF8A45]" />
         </div>
@@ -49,17 +52,18 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 3,
     title: 'First text',
     stat: '14 Mar',
-    baseY: 28,
+    mobileKeep: true,
+    tabletKeep: true,
     bg: 'linear-gradient(168deg, #35155A 0%, #7A32A3 48%, #D96C98 100%)',
     preview: (
-      <div className="flex h-full flex-col justify-center gap-2 px-1">
-        <div className="w-[82%] rounded-xl rounded-tl-sm bg-white px-2.5 py-1.5 text-[9px] font-semibold text-[#171323]">
+      <div className="flex h-full flex-col justify-center gap-1.5 px-0.5 sm:gap-2 sm:px-1">
+        <div className="w-[86%] rounded-xl rounded-tl-sm bg-white px-2 py-1 text-[8px] font-semibold text-[#171323] sm:px-2.5 sm:py-1.5 sm:text-[9px]">
           hey, right number?
         </div>
-        <div className="w-[74%] self-end rounded-xl rounded-tr-sm bg-[#25D366] px-2.5 py-1.5 text-[9px] font-semibold text-[#0B1F14]">
+        <div className="w-[78%] self-end rounded-xl rounded-tr-sm bg-[#25D366] px-2 py-1 text-[8px] font-semibold text-[#0B1F14] sm:px-2.5 sm:py-1.5 sm:text-[9px]">
           yes! who&apos;s this?
         </div>
-        <div className="w-[86%] rounded-xl rounded-tl-sm bg-white px-2.5 py-1.5 text-[9px] font-semibold text-[#171323]">
+        <div className="w-[88%] rounded-xl rounded-tl-sm bg-white px-2 py-1 text-[8px] font-semibold text-[#171323] sm:px-2.5 sm:py-1.5 sm:text-[9px]">
           from the workshop!
         </div>
       </div>
@@ -69,12 +73,13 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 4,
     title: 'Peak hour',
     stat: '11 PM',
-    baseY: 42,
+    mobileKeep: true,
+    tabletKeep: true,
     darkText: true,
     bg: 'linear-gradient(165deg, #FFF199 0%, #F5D85B 55%, #FFB450 100%)',
     preview: (
-      <div className="flex h-full flex-col justify-end pb-3">
-        <div className="flex h-24 items-end gap-1 px-1">
+      <div className="flex h-full flex-col justify-end pb-2 sm:pb-3">
+        <div className="flex h-16 items-end gap-[2px] px-0.5 sm:h-24 sm:gap-1 sm:px-1">
           {[18, 12, 22, 34, 48, 42, 62, 74, 88, 98, 84].map((h, idx) => (
             <span
               key={idx}
@@ -87,7 +92,9 @@ const DUMMY_CARDS: DummyCardSpec[] = [
             />
           ))}
         </div>
-        <p className="mt-2 text-center font-display text-xs font-extrabold text-[#171323]">Most alive at 11 PM</p>
+        <p className="mt-1.5 text-center font-display text-[10px] font-extrabold text-[#171323] sm:mt-2 sm:text-xs">
+          Most alive at 11 PM
+        </p>
       </div>
     ),
   },
@@ -95,14 +102,15 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 5,
     title: 'Top emoji',
     stat: '2,418',
-    baseY: 56,
+    mobileKeep: true,
+    tabletKeep: true,
     bg: 'linear-gradient(162deg, #331066 0%, #7438E8 42%, #D4479F 78%, #FF8A45 100%)',
     preview: (
-      <div className="flex h-full flex-col items-center justify-center gap-2">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-white/15 text-3xl">
+      <div className="flex h-full flex-col items-center justify-center gap-1.5 sm:gap-2">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-white/15 text-2xl sm:h-16 sm:w-16 sm:text-3xl">
           😂
         </div>
-        <p className="font-display text-lg font-extrabold text-white">2,418×</p>
+        <p className="font-display text-sm font-extrabold text-white sm:text-lg">2,418×</p>
       </div>
     ),
   },
@@ -110,11 +118,11 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 6,
     title: 'Monthly flow',
     stat: 'Aug',
-    baseY: 70,
+    tabletKeep: true,
     bg: 'linear-gradient(170deg, #171323 0%, #241954 46%, #1B546E 100%)',
     preview: (
       <div className="flex h-full flex-col justify-center gap-2 px-1">
-        <svg viewBox="0 0 140 70" className="h-16 w-full">
+        <svg viewBox="0 0 140 70" className="h-14 w-full sm:h-16">
           <defs>
             <linearGradient id="fan-line" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#7438E8" />
@@ -139,11 +147,10 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 7,
     title: 'Who started',
     stat: '64%',
-    baseY: 82,
     bg: 'linear-gradient(164deg, #2E105E 0%, #6A28B0 50%, #C6439C 100%)',
     preview: (
       <div className="flex h-full flex-col items-center justify-center">
-        <svg viewBox="0 0 100 100" className="h-20 w-20">
+        <svg viewBox="0 0 100 100" className="h-16 w-16 sm:h-20 sm:w-20">
           <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="14" />
           <circle
             cx="50"
@@ -178,13 +185,14 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 8,
     title: 'Longest night',
     stat: '4h 37m',
-    baseY: 94,
+    mobileKeep: true,
+    tabletKeep: true,
     bg: 'linear-gradient(180deg, #090617 0%, #1F1548 54%, #632784 100%)',
     preview: (
-      <div className="flex h-full flex-col items-center justify-center gap-1.5 text-center">
-        <span className="text-xl">🌙</span>
-        <p className="font-display text-2xl font-extrabold leading-none text-white">4h 37m</p>
-        <p className="rounded-md bg-white/10 px-2 py-0.5 font-mono-clock text-[8.5px] font-bold text-[#F5D85B]">
+      <div className="flex h-full flex-col items-center justify-center gap-1 text-center sm:gap-1.5">
+        <span className="text-lg sm:text-xl">🌙</span>
+        <p className="font-display text-xl font-extrabold leading-none text-white sm:text-2xl">4h 37m</p>
+        <p className="rounded-md bg-white/10 px-1.5 py-0.5 font-mono-clock text-[7.5px] font-bold text-[#F5D85B] sm:px-2 sm:text-[8.5px]">
           11:54 PM → 4:31 AM
         </p>
       </div>
@@ -194,7 +202,6 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 9,
     title: 'Late hours',
     stat: '1,932',
-    baseY: 106,
     bg: 'linear-gradient(180deg, #120C29 0%, #3B1E75 55%, #A23799 100%)',
     preview: (
       <div className="flex h-full flex-col justify-end pb-3">
@@ -218,7 +225,7 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 10,
     title: 'Silence gap',
     stat: '11 days',
-    baseY: 118,
+    tabletKeep: true,
     bg: 'linear-gradient(166deg, #241242 0%, #59228A 50%, #DC52A3 100%)',
     preview: (
       <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
@@ -236,7 +243,6 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 11,
     title: 'Double texts',
     stat: '412×',
-    baseY: 129,
     bg: 'linear-gradient(164deg, #1A1240 0%, #4C259D 55%, #8E379B 100%)',
     preview: (
       <div className="flex h-full flex-col justify-center gap-2 px-1">
@@ -255,17 +261,18 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 12,
     title: 'Feelings',
     stat: '3× more',
-    baseY: 140,
+    mobileKeep: true,
+    tabletKeep: true,
     bg: 'linear-gradient(164deg, #1B1342 0%, #2B4EB5 58%, #8F379E 100%)',
     preview: (
-      <div className="flex h-full flex-col items-center justify-center gap-1.5 text-center">
-        <div className="flex h-12 items-end gap-2">
-          <span className="h-4 w-2.5 rounded-t-full bg-[#35D6D0]" />
-          <span className="h-12 w-2.5 rounded-t-full bg-[#F45CB8]" />
-          <span className="h-3 w-2.5 rounded-t-full bg-[#35D6D0]" />
-          <span className="h-9 w-2.5 rounded-t-full bg-[#F45CB8]" />
+      <div className="flex h-full flex-col items-center justify-center gap-1 sm:gap-1.5 text-center">
+        <div className="flex h-10 items-end gap-1.5 sm:h-12 sm:gap-2">
+          <span className="h-3.5 w-2 rounded-t-full bg-[#35D6D0] sm:h-4 sm:w-2.5" />
+          <span className="h-10 w-2 rounded-t-full bg-[#F45CB8] sm:h-12 sm:w-2.5" />
+          <span className="h-2.5 w-2 rounded-t-full bg-[#35D6D0] sm:h-3 sm:w-2.5" />
+          <span className="h-7 w-2 rounded-t-full bg-[#F45CB8] sm:h-9 sm:w-2.5" />
         </div>
-        <p className="font-display text-sm font-extrabold text-[#F5D85B]">3× more</p>
+        <p className="font-display text-xs font-extrabold text-[#F5D85B] sm:text-sm">3× more</p>
       </div>
     ),
   },
@@ -273,12 +280,12 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 13,
     title: 'Verdict',
     stat: '3 AM',
-    baseY: 150,
+    tabletKeep: true,
     bg: 'linear-gradient(164deg, #271055 0%, #6F24B8 46%, #D9578E 100%)',
     preview: (
       <div className="flex h-full flex-col items-center justify-center text-center">
-        <span className="text-2xl">🌙</span>
-        <p className="mt-1.5 font-display text-xs font-extrabold text-white">3 AM Confidants</p>
+        <span className="text-xl sm:text-2xl">🌙</span>
+        <p className="mt-1.5 font-display text-[10px] font-extrabold text-white sm:text-xs">3 AM Confidants</p>
       </div>
     ),
   },
@@ -286,12 +293,13 @@ const DUMMY_CARDS: DummyCardSpec[] = [
     id: 14,
     title: 'Outro',
     stat: '2027',
-    baseY: 160,
+    mobileKeep: true,
+    tabletKeep: true,
     bg: 'linear-gradient(164deg, #210B4F 0%, #7438E8 45%, #E86A7F 100%)',
     preview: (
       <div className="flex h-full flex-col items-center justify-center text-center">
-        <p className="font-display text-sm font-extrabold leading-tight text-white">More chats ahead</p>
-        <span className="mt-1.5 rounded-full bg-white px-2.5 py-0.5 text-[8.5px] font-bold text-[#210B4F]">
+        <p className="font-display text-xs font-extrabold leading-tight text-white sm:text-sm">More chats ahead</p>
+        <span className="mt-1.5 rounded-full bg-white px-2 py-0.5 text-[8px] font-bold text-[#210B4F] sm:px-2.5 sm:text-[8.5px]">
           Share
         </span>
       </div>
@@ -299,149 +307,181 @@ const DUMMY_CARDS: DummyCardSpec[] = [
   },
 ];
 
+type Tier = 'mobile' | 'tablet' | 'desktop';
+
+function useViewportTier(): Tier {
+  const getTier = (): Tier => {
+    if (typeof window === 'undefined') return 'desktop';
+    const w = window.innerWidth;
+    if (w < 640) return 'mobile';
+    if (w < 1024) return 'tablet';
+    return 'desktop';
+  };
+
+  const [tier, setTier] = useState<Tier>(getTier);
+
+  useEffect(() => {
+    const onResize = () => setTier(getTier());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return tier;
+}
+
 interface HomeCardFanProps {
   onCardClick?: () => void;
 }
 
 export function HomeCardFan({ onCardClick }: HomeCardFanProps) {
+  const tier = useViewportTier();
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const pointerDownXRef = useRef<number | null>(null);
+  const pointerMovedRef = useRef(false);
+
+  const cards =
+    tier === 'mobile'
+      ? DUMMY_CARDS.filter((c) => c.mobileKeep)
+      : tier === 'tablet'
+        ? DUMMY_CARDS.filter((c) => c.tabletKeep)
+        : DUMMY_CARDS;
+
+  const isMobile = tier === 'mobile';
+  const isTablet = tier === 'tablet';
+  const count = cards.length;
+  const maxBaseY = isMobile ? 76 : isTablet ? 120 : 160;
+  const leftStart = isMobile ? -1.5 : 0.2;
+  const leftSpan = isMobile ? 71 : isTablet ? 80 : 84.2;
+
+  const updateTouchHover = (clientX: number) => {
+    if (!trackRef.current) return;
+    const rect = trackRef.current.getBoundingClientRect();
+    const rel = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
+    setHoveredIndex(Math.floor(rel * count));
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') return;
+    pointerDownXRef.current = e.clientX;
+    pointerMovedRef.current = false;
+    updateTouchHover(e.clientX);
+  };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'touch' || !trackRef.current) return;
-    const rect = trackRef.current.getBoundingClientRect();
-    const rel = (e.clientX - rect.left) / rect.width;
-    const idx = Math.max(0, Math.min(DUMMY_CARDS.length - 1, Math.floor(rel * DUMMY_CARDS.length)));
-    setHoveredIndex(idx);
+    if (e.pointerType !== 'touch') return;
+    if (pointerDownXRef.current !== null && Math.abs(e.clientX - pointerDownXRef.current) > 10) {
+      pointerMovedRef.current = true;
+    }
+    updateTouchHover(e.clientX);
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'touch') return;
+    const wasTap = !pointerMovedRef.current;
+    pointerDownXRef.current = null;
+    setHoveredIndex(null);
+    if (wasTap && e.type === 'pointerup') {
+      // Allow individual card button click to handle taps cleanly
+    }
   };
 
   return (
-    <>
-      {/* Mobile / Narrow Phone (<768px): smooth horizontal scrollable strip of all 14 cards */}
-      <div className="ww-scroll-touch no-scrollbar flex w-full snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-4 md:hidden">
-        {DUMMY_CARDS.map((card) => (
-          <button
-            key={card.id}
-            type="button"
-            onClick={onCardClick}
-            aria-label={`Story card ${card.id}: ${card.title}`}
-            style={{
-              background: card.bg,
-              boxShadow:
-                '0 12px 26px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.14)',
-            }}
-            className={`relative flex h-[212px] w-[142px] shrink-0 cursor-pointer snap-start flex-col justify-between overflow-hidden rounded-[18px] p-3 text-left transition active:scale-[0.97] ${
-              card.darkText ? 'text-[#171323]' : 'text-white'
-            }`}
-          >
-            <div className="relative z-10 flex items-center justify-between gap-1.5">
-              <span className="truncate text-[10.5px] font-semibold tracking-tight opacity-95">
-                {card.title}
-              </span>
-              <span className="shrink-0 font-mono-clock text-[9px] font-semibold opacity-75">
-                {card.stat}
-              </span>
-            </div>
-            <div className="relative z-10 flex flex-1 scale-[0.82] items-center justify-center">
-              {card.preview}
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/26"
-            />
-          </button>
-        ))}
-      </div>
-
-      {/* Tablet Landscape & Desktop (>=768px): locked side-view descending wave fan */}
+    <div
+      ref={trackRef}
+      onMouseLeave={() => setHoveredIndex(null)}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      style={{ touchAction: 'pan-y' }}
+      className="pointer-events-auto relative h-[218px] w-full select-none overflow-x-clip overflow-y-visible sm:h-[272px] lg:h-[330px]"
+    >
       <div
-        ref={trackRef}
-        onMouseLeave={() => setHoveredIndex(null)}
-        onPointerMove={handlePointerMove}
-        onPointerUp={() => setHoveredIndex(null)}
-        className="pointer-events-auto relative hidden h-[280px] w-full select-none overflow-x-clip overflow-y-visible md:block lg:h-[330px]"
+        className="relative h-full w-full"
+        style={{ perspective: isMobile ? '1000px' : '1400px' }}
       >
-        <div
-          className="relative h-full w-full"
-          style={{ perspective: '1400px' }}
-        >
-          {DUMMY_CARDS.map((card, i) => {
-            const isAnyHovered = hoveredIndex !== null;
-            const dist = hoveredIndex === null ? 99 : Math.abs(i - hoveredIndex);
+        {cards.map((card, i) => {
+          const isAnyHovered = hoveredIndex !== null;
+          const dist = hoveredIndex === null ? 99 : Math.abs(i - hoveredIndex);
 
-            // Pure vertical glide along each card's own locked side-view axis.
-            let waveLift = 0;
-            if (isAnyHovered) {
-              if (dist === 0) waveLift = -52;
-              else if (dist === 1) waveLift = -30;
-              else if (dist === 2) waveLift = -14;
-              else if (dist === 3) waveLift = -5;
-            }
+          // Locked side-view vertical wave glide — NEVER flips, NEVER jumps to front
+          let waveLift = 0;
+          if (isAnyHovered) {
+            if (dist === 0) waveLift = isMobile ? -38 : -52;
+            else if (dist === 1) waveLift = isMobile ? -22 : -30;
+            else if (dist === 2) waveLift = isMobile ? -10 : -14;
+            else if (dist === 3) waveLift = isMobile ? -4 : -5;
+          }
 
-            const leftPct = 0.2 + (i / (DUMMY_CARDS.length - 1)) * 84.2;
+          const baseY = count > 1 ? (i / (count - 1)) * maxBaseY : 0;
+          const leftPct = count > 1 ? leftStart + (i / (count - 1)) * leftSpan : 0;
 
-            return (
-              <motion.button
-                key={card.id}
-                type="button"
-                onMouseEnter={() => setHoveredIndex(i)}
-                onFocus={() => setHoveredIndex(i)}
-                onBlur={() => setHoveredIndex(null)}
-                onClick={onCardClick}
-                aria-label={`Story card ${card.id}: ${card.title}`}
-                initial={false}
-                animate={{
-                  y: card.baseY + waveLift,
-                  rotateY: -22,
-                  rotateZ: -1.5,
-                  skewY: -4,
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 92,
-                  damping: 22,
-                  mass: 1.05,
-                }}
-                style={{
-                  background: card.bg,
-                  transformOrigin: 'bottom center',
-                  left: `${leftPct}%`,
-                  bottom: '-22px',
-                  width: 'clamp(168px, 15.2vw, 260px)',
-                  height: 'clamp(260px, 21.5vw, 352px)',
-                  zIndex: i + 1,
-                  boxShadow:
-                    dist === 0
-                      ? '-10px 14px 34px rgba(10, 4, 24, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.24)'
-                      : '-8px 10px 26px rgba(10, 4, 24, 0.58), 0 0 0 1px rgba(255, 255, 255, 0.13)',
-                }}
-                className={`group absolute flex cursor-pointer flex-col justify-between overflow-hidden rounded-[18px] p-3.5 text-left focus:outline-none ${
-                  card.darkText ? 'text-[#171323]' : 'text-white'
-                }`}
-              >
-                {/* Top edge label & subtle stat */}
-                <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="truncate text-[11px] font-semibold tracking-tight opacity-95">
-                    {card.title}
-                  </span>
-                  <span className="shrink-0 font-mono-clock text-[10px] font-semibold opacity-75">
-                    {card.stat}
-                  </span>
-                </div>
+          return (
+            <motion.button
+              key={card.id}
+              type="button"
+              onMouseEnter={() => setHoveredIndex(i)}
+              onFocus={() => setHoveredIndex(i)}
+              onBlur={() => setHoveredIndex(null)}
+              onClick={onCardClick}
+              aria-label={`Story card ${card.id}: ${card.title}`}
+              initial={false}
+              animate={{
+                y: baseY + waveLift,
+                rotateY: -22,
+                rotateZ: -1.5,
+                skewY: -4,
+              }}
+              transition={{
+                type: 'spring',
+                stiffness: 92,
+                damping: 22,
+                mass: 1.05,
+              }}
+              style={{
+                background: card.bg,
+                transformOrigin: 'bottom center',
+                left: `${leftPct}%`,
+                bottom: isMobile ? '-34px' : '-22px',
+                width: isMobile
+                  ? 'clamp(124px, 34vw, 154px)'
+                  : 'clamp(168px, 15.2vw, 260px)',
+                height: isMobile
+                  ? 'clamp(198px, 50vw, 232px)'
+                  : 'clamp(260px, 21.5vw, 352px)',
+                zIndex: i + 1,
+                boxShadow:
+                  dist === 0
+                    ? '-8px 12px 30px rgba(10, 4, 24, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.24)'
+                    : '-6px 8px 22px rgba(10, 4, 24, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.13)',
+              }}
+              className={`group absolute flex cursor-pointer flex-col justify-between overflow-hidden rounded-[16px] p-2.5 text-left focus:outline-none sm:rounded-[18px] sm:p-3.5 ${
+                card.darkText ? 'text-[#171323]' : 'text-white'
+              }`}
+            >
+              {/* Top edge label & subtle stat */}
+              <div className="relative z-10 flex items-center justify-between gap-1.5">
+                <span className="truncate text-[9.5px] font-semibold tracking-tight opacity-95 sm:text-[11px]">
+                  {card.title}
+                </span>
+                <span className="shrink-0 font-mono-clock text-[8.5px] font-semibold opacity-75 sm:text-[10px]">
+                  {card.stat}
+                </span>
+              </div>
 
-                {/* Miniature authentic card body */}
-                <div className="relative z-10 flex-1 py-2">{card.preview}</div>
+              {/* Miniature authentic card body */}
+              <div className="relative z-10 flex-1 py-1.5 sm:py-2">{card.preview}</div>
 
-                {/* Subtle cardstock sheen */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/26"
-                />
-              </motion.button>
-            );
-          })}
-        </div>
+              {/* Subtle cardstock sheen */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/14 via-transparent to-black/26"
+              />
+            </motion.button>
+          );
+        })}
       </div>
-    </>
+    </div>
   );
 }
