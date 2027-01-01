@@ -10,11 +10,13 @@ import {
   type ParticipantNames,
 } from './data/wrappedData';
 import type { ParsedChat } from './lib/chatParser';
-import { computeWrappedData, type WrapScope } from './lib/wrappedStats';
+import { computeWrappedData, type WrapScope, type WrappedData } from './lib/wrappedStats';
+import { decodeWrappedFromHash } from './lib/shareCodec';
 import { HomeScreen } from './components/HomeScreen';
 import { SlideChrome } from './components/SlideChrome';
 import { CustomizeModal } from './components/CustomizeModal';
 import { SlideOverview } from './components/SlideOverview';
+import { ShareModal } from './components/ShareModal';
 
 import { Slide01Cover } from './slides/Slide01Cover';
 import { Slide02TotalMessages } from './slides/Slide02TotalMessages';
@@ -75,6 +77,7 @@ const SLIDE_VARIANTS = {
 export default function App() {
   const [mode, setMode] = useState<'home' | 'story'>(getInitialMode);
   const [uploadedChat, setUploadedChat] = useState<ParsedChat | null>(null);
+  const [sharedData, setSharedData] = useState<WrappedData | null>(null);
   const [scope, setScope] = useState<WrapScope>('all');
   const [youSender, setYouSender] = useState<string>('');
   const [themSender, setThemSender] = useState<string | undefined>(undefined);
@@ -87,6 +90,7 @@ export default function App() {
   const [progress, setProgress] = useState(1);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [overviewOpen, setOverviewOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'shared'>('idle');
   const [toast, setToast] = useState<string | null>(null);
@@ -95,7 +99,32 @@ export default function App() {
   const pointerStartRef = useRef<{ x: number; y: number; time: number } | null>(null);
   const wheelLockRef = useRef<number>(0);
 
+  // Decode shared #w=... link fragment locally on load (never touches any server)
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.location.hash.startsWith('#w=')) {
+      return;
+    }
+    void decodeWrappedFromHash(window.location.hash).then((decoded) => {
+      if (decoded) {
+        setSharedData(decoded);
+        setUploadedChat(null);
+        setDisplayNamesOverride(null);
+        setCurrentIndex(0);
+        setDirection(1);
+        setIsPlaying(false);
+        setProgress(1);
+        setMode('story');
+      }
+    });
+  }, []);
+
   const wrappedData = useMemo(() => {
+    if (sharedData) {
+      if (displayNamesOverride) {
+        return { ...sharedData, names: displayNamesOverride };
+      }
+      return sharedData;
+    }
     if (uploadedChat && youSender) {
       const computed = computeWrappedData(uploadedChat, scope, youSender, themSender);
       if (displayNamesOverride) {
@@ -104,10 +133,10 @@ export default function App() {
       return computed;
     }
     return buildDemoWrappedData(demoNames);
-  }, [uploadedChat, scope, youSender, themSender, displayNamesOverride, demoNames]);
+  }, [sharedData, uploadedChat, scope, youSender, themSender, displayNamesOverride, demoNames]);
 
   const currentSlide = SLIDES_META[currentIndex];
-  const isModalOpen = customizeOpen || overviewOpen;
+  const isModalOpen = customizeOpen || overviewOpen || shareOpen;
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -123,6 +152,7 @@ export default function App() {
       selectedYou: string,
       selectedThem?: string
     ) => {
+      setSharedData(null);
       setUploadedChat(chat);
       setScope(selectedScope);
       setYouSender(selectedYou);
@@ -139,10 +169,13 @@ export default function App() {
 
   const handleGoHome = useCallback(() => {
     setIsPlaying(false);
+    setShareOpen(false);
+    setSharedData(null);
     setMode('home');
     const url = new URL(window.location.href);
     url.searchParams.delete('slide');
     url.searchParams.delete('demo');
+    url.hash = '';
     window.history.replaceState({}, '', url.toString());
   }, []);
 
@@ -184,7 +217,7 @@ export default function App() {
 
   const handleSaveNames = useCallback(
     (nextNames: ParticipantNames) => {
-      if (uploadedChat) {
+      if (uploadedChat || sharedData) {
         setDisplayNamesOverride(nextNames);
       } else {
         setDemoNames(nextNames);
@@ -237,6 +270,7 @@ export default function App() {
         if (e.key === 'Escape') {
           setCustomizeOpen(false);
           setOverviewOpen(false);
+          setShareOpen(false);
         }
         return;
       }
@@ -302,62 +336,11 @@ export default function App() {
     }
   }, [captureSlidePng, currentSlide.slug, isExporting, showToast, wrappedData.scopeLabel]);
 
-  // Privacy-first share: for uploaded chats, shares PNG image file via Web Share API
-  // or copies a spoiler-free stat summary (never puts private messages in a URL!).
-  const handleShare = useCallback(async () => {
-    const summaryText = `My WapWrapped (${wrappedData.scopeLabel}): ${wrappedData.total.total.toLocaleString('en-US')} messages with ${wrappedData.names.them}! Longest late-night talk: ${wrappedData.longestNightTalk.durationLabel}.`;
-
-    try {
-      if (wrappedData.source === 'uploaded' && navigator.share) {
-        const dataUrl = await captureSlidePng();
-        if (dataUrl) {
-          const res = await fetch(dataUrl);
-          const blob = await res.blob();
-          const file = new File([blob], 'wapwrapped-card.png', { type: 'image/png' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: 'WapWrapped',
-              text: summaryText,
-              files: [file],
-            });
-            setShareState('shared');
-            window.setTimeout(() => setShareState('idle'), 2600);
-            return;
-          }
-        }
-        await navigator.share({ title: 'WapWrapped', text: summaryText });
-        setShareState('shared');
-        window.setTimeout(() => setShareState('idle'), 2600);
-        return;
-      }
-
-      if (wrappedData.source === 'demo' && navigator.share) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('demo', '1');
-        url.searchParams.set('you', wrappedData.names.you);
-        url.searchParams.set('them', wrappedData.names.them);
-        await navigator.share({
-          title: 'WapWrapped 2026',
-          text: summaryText,
-          url: url.toString(),
-        });
-        setShareState('shared');
-        window.setTimeout(() => setShareState('idle'), 2600);
-        return;
-      }
-    } catch (err) {
-      if (err instanceof DOMException && err.name === 'AbortError') return;
-    }
-
-    try {
-      await navigator.clipboard.writeText(summaryText);
-      setShareState('copied');
-      showToast('Copied spoiler-free summary!');
-      window.setTimeout(() => setShareState('idle'), 2600);
-    } catch {
-      showToast('Tap PNG to save and share this card');
-    }
-  }, [captureSlidePng, showToast, wrappedData]);
+  // Open the share-link modal so users can share this exact 14-card Wrapped via a serverless #w= link
+  const handleShare = useCallback(() => {
+    setShareState('idle');
+    setShareOpen(true);
+  }, []);
 
   // Swipe gestures (both vertical & horizontal)
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -580,6 +563,15 @@ export default function App() {
         currentIndex={currentIndex}
         onClose={() => setOverviewOpen(false)}
         onSelect={goTo}
+      />
+
+      <ShareModal
+        open={shareOpen}
+        data={wrappedData}
+        isExporting={isExporting}
+        onClose={() => setShareOpen(false)}
+        onDownload={handleDownloadPng}
+        onNotify={showToast}
       />
     </main>
   );

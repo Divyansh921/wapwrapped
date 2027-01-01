@@ -19,7 +19,7 @@ export interface ChatBubbleItem {
 }
 
 export interface WrappedData {
-  source: 'demo' | 'uploaded';
+  source: 'demo' | 'uploaded' | 'shared';
   isGroup: boolean;
   scope: WrapScope;
   scopeLabel: string;

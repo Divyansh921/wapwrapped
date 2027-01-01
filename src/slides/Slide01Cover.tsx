@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ChevronUp, MessageCircleHeart, Pencil, ShieldCheck } from 'lucide-react';
+import { ChevronRight, MessageCircleHeart, Pencil, ShieldCheck } from 'lucide-react';
 import { LiquidBlob, FloatingChatIcon, RisingBubbles } from '../components/OrganicShapes';
 import type { WrappedData } from '../lib/wrappedStats';
 import { getInitial } from '../data/wrappedData';
@@ -185,7 +185,7 @@ export function Slide01Cover({ data, onNext, onOpenCustomize }: SlideProps) {
         </motion.p>
       </div>
 
-      {/* Bottom subtle swipe-up cue */}
+      {/* Bottom subtle tap-to-unwrap cue */}
       <motion.button
         type="button"
         onClick={(e) => {
@@ -195,18 +195,18 @@ export function Slide01Cover({ data, onNext, onOpenCustomize }: SlideProps) {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.85, duration: 0.5 }}
-        className="no-export relative z-10 flex cursor-pointer flex-col items-center gap-1 rounded-full px-5 py-1.5 text-white/90 transition hover:text-white"
+        className="no-export relative z-10 flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-white/15 px-5 py-2 text-white/95 backdrop-blur-md transition hover:bg-white/25 active:scale-[0.98]"
       >
-        <motion.span
-          animate={{ y: [0, -6, 0] }}
-          transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 bg-white/15 backdrop-blur-md"
-        >
-          <ChevronUp className="h-4 w-4" />
-        </motion.span>
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/85">
-          Swipe up to unwrap
+        <span className="text-[11px] font-semibold uppercase tracking-[0.2em]">
+          Tap to unwrap
         </span>
+        <motion.span
+          animate={{ x: [0, 4, 0] }}
+          transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
+          className="inline-flex"
+        >
+          <ChevronRight className="h-4 w-4" />
+        </motion.span>
       </motion.button>
     </div>
   );
