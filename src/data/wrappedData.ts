@@ -171,14 +171,13 @@ export function buildDemoWrappedData(names: ParticipantNames): WrappedData {
     archetype: {
       emoji: '🌙',
       title: '3 AM Confidants',
-      tagline: 'When the world logs off, your chat wakes up.',
-      compliment:
-        'A 4h 37m nonstop late-night run, 1,932 midnight texts, and 132 messages a day — some conversations just hit harder after the sun goes down.',
-      traits: ['Night Owls', 'Deep Talks', 'No Sleep Club'],
+      tagline: "Some conversations don't need daylight.",
+      compliment: 'You two make even the darkest hours feel lighter.',
+      traits: ['Deep talks', 'Late-night bonding', 'Emotional connection'],
       receipts: [
         { label: 'Longest night', value: '4h 37m' },
+        { label: 'Night texts', value: '1,932' },
         { label: 'Total texts', value: '48,312' },
-        { label: 'Max pause', value: '11d' },
       ],
       basisLabel: 'Full chat · 2023–2026',
     },

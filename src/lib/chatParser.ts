@@ -1,5 +1,14 @@
 import JSZip from 'jszip';
 
+export type MediaKind =
+  | 'sticker'
+  | 'video'
+  | 'image'
+  | 'audio'
+  | 'gif'
+  | 'document'
+  | 'other';
+
 export interface ParsedMessage {
   timestamp: number; // ms since epoch (local)
   date: Date;
@@ -10,6 +19,7 @@ export interface ParsedMessage {
   sender: string;
   text: string;
   isMedia: boolean;
+  mediaKind?: MediaKind;
 }
 
 export interface ParsedParticipant {
@@ -56,23 +66,45 @@ const SYSTEM_PATTERNS = [
 ];
 
 const MEDIA_PATTERNS = [
-  /^<media omitted>$/i,
-  /^image omitted$/i,
-  /^video omitted$/i,
-  /^audio omitted$/i,
-  /^sticker omitted$/i,
-  /^gif omitted$/i,
-  /^document omitted$/i,
-  /^contact card omitted$/i,
-  /^<attached: .+>$/i,
+  /^<?\s*(?:media|image|photo|video|audio|voice(?:\s+message|\s+note)?|sticker|gif|document|doc|contact(?:\s+card)?|poll|album|call|location)\s+omitted\s*>?$/i,
+  /^<attached:\s*.+>$/i,
   /\(file attached\)$/i,
   /^(?:img|vid|stk|ptt|aud|doc|gif)-\d{6,}-wa\d+/i,
-  /^you sent a (?:sticker|photo|video|gif|voice message|document)$/i,
-  /^sent a (?:sticker|photo|video|gif|voice message|document)$/i,
+  /^you sent a (?:sticker|photo|video|gif|voice message|document|contact|poll)$/i,
+  /^sent a (?:sticker|photo|video|gif|voice message|document|contact|poll)$/i,
   /^location:\s*https?:\/\//i,
   /^live location shared$/i,
   /^null$/i,
 ];
+
+function stripInvisible(rawText: string): string {
+  return rawText
+    .replace(/[\u200e\u200f\u202a-\u202e\ufeff]/g, '')
+    .replace(/\u202f|\u00a0/g, ' ')
+    .replace(/\s*<This message was edited>\s*$/i, '')
+    .trim();
+}
+
+export function isMediaPlaceholder(rawText: string): boolean {
+  const cleaned = stripInvisible(rawText);
+  if (!cleaned) return true;
+  const lines = cleaned.split('\n').map((l) => l.trim()).filter(Boolean);
+  if (lines.length === 0) return true;
+  if (MEDIA_PATTERNS.some((re) => re.test(cleaned))) return true;
+  if (lines.every((l) => MEDIA_PATTERNS.some((re) => re.test(l)))) return true;
+  return lines.length === 1 && /^<\s*[a-z\s]{2,28}\s+omitted\s*>$/i.test(lines[0]);
+}
+
+export function detectMediaKind(rawText: string): MediaKind {
+  const t = stripInvisible(rawText).toLowerCase();
+  if (/sticker|stk-/.test(t)) return 'sticker';
+  if (/audio|voice|ptt-|aud-/.test(t)) return 'audio';
+  if (/video|vid-/.test(t)) return 'video';
+  if (/gif/.test(t)) return 'gif';
+  if (/image|photo|img-/.test(t)) return 'image';
+  if (/document|doc-|\.pdf/.test(t)) return 'document';
+  return 'other';
+}
 
 const DELETED_PATTERNS = [
   /^you deleted this message$/i,
@@ -199,7 +231,8 @@ export function parseWhatsAppText(rawText: string, fileName = 'chat.txt'): Parse
         if (DELETED_PATTERNS.some((re) => re.test(text))) continue;
         if (text === '' || text.startsWith('‎')) continue;
 
-        const isMedia = MEDIA_PATTERNS.some((re) => re.test(text));
+        const cleanText = stripInvisible(text);
+        const isMedia = isMediaPlaceholder(cleanText);
         const msg: ParsedMessage = {
           timestamp: date.getTime(),
           date,
@@ -208,8 +241,9 @@ export function parseWhatsAppText(rawText: string, fileName = 'chat.txt'): Parse
           hour: date.getHours(),
           minute: date.getMinutes(),
           sender,
-          text,
+          text: cleanText,
           isMedia,
+          mediaKind: isMedia ? detectMediaKind(cleanText) : undefined,
         };
         messages.push(msg);
         senderCounts.set(sender, (senderCounts.get(sender) ?? 0) + 1);

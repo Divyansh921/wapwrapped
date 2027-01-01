@@ -117,7 +117,7 @@ export function Slide10DaysOfSilence({ data }: SlideProps) {
             initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.55, type: 'spring', stiffness: 240, damping: 22 }}
-            className="flex flex-col justify-between rounded-[24px] border border-white/28 bg-gradient-to-br from-[#35D6D0] to-[#269BBF] p-3 text-[#111C28] shadow-[0_14px_28px_rgba(53,214,208,0.28)]"
+            className="flex min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/28 bg-gradient-to-br from-[#35D6D0] to-[#269BBF] p-3 text-[#111C28] shadow-[0_14px_28px_rgba(53,214,208,0.28)]"
           >
             <div>
               <span className="inline-block rounded-full bg-[#111C28]/14 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider">
@@ -127,26 +127,37 @@ export function Slide10DaysOfSilence({ data }: SlideProps) {
                 {silence.startDate}
               </p>
             </div>
-            <div className="relative mt-3 max-w-full self-start break-words rounded-2xl rounded-tl-[4px] bg-white/95 px-2.5 py-1.5 text-[10.5px] font-bold leading-snug text-[#171323] shadow-sm">
-              <svg
-                viewBox="0 0 10 10"
-                aria-hidden="true"
-                className="absolute -left-[5px] top-0 h-2.5 w-2.5 fill-white/95"
-              >
-                <path d="M10,0 L0,0 C4,2 8,5 10,10 Z" />
-              </svg>
-              <span>&ldquo;{silence.pauseText}&rdquo;</span>
-              <span className="ml-1 whitespace-nowrap text-[9.5px] font-semibold text-[#178A86]">
-                — {pauseSenderName}
-              </span>
-            </div>
+            {silence.pauseText ? (
+              <div className="relative mt-3 w-full rounded-2xl rounded-tl-[4px] bg-white/95 px-2.5 py-2 text-left text-[10.5px] font-bold leading-snug text-[#171323] shadow-sm">
+                <svg
+                  viewBox="0 0 10 10"
+                  aria-hidden="true"
+                  className="absolute -left-[5px] top-0 h-2.5 w-2.5 fill-white/95"
+                >
+                  <path d="M10,0 L0,0 C4,2 8,5 10,10 Z" />
+                </svg>
+                <p className="line-clamp-3 break-words">&ldquo;{silence.pauseText}&rdquo;</p>
+                <p className="mt-1 truncate text-[9px] font-bold text-[#147D79]">
+                  — {pauseSenderName}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-3 rounded-2xl bg-[#111C28]/12 px-2.5 py-2 text-left">
+                <p className="text-[11px] font-bold leading-tight text-[#111C28]">
+                  Quiet pause began
+                </p>
+                <p className="mt-0.5 truncate text-[9.5px] font-semibold text-[#111C28]/70">
+                  by {pauseSenderName}
+                </p>
+              </div>
+            )}
           </motion.div>
 
           <motion.div
             initial={{ opacity: 0, x: 16 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.72, type: 'spring', stiffness: 240, damping: 22 }}
-            className="flex flex-col justify-between rounded-[24px] border border-white/28 bg-gradient-to-br from-[#F45CB8] to-[#FF8A45] p-3 text-white shadow-[0_14px_28px_rgba(244,92,184,0.34)]"
+            className="flex min-w-0 flex-col justify-between overflow-hidden rounded-[24px] border border-white/28 bg-gradient-to-br from-[#F45CB8] to-[#FF8A45] p-3 text-white shadow-[0_14px_28px_rgba(244,92,184,0.34)]"
           >
             <div>
               <span className="inline-block rounded-full bg-white/22 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider">
@@ -156,19 +167,30 @@ export function Slide10DaysOfSilence({ data }: SlideProps) {
                 {silence.endDate}
               </p>
             </div>
-            <div className="relative mt-3 max-w-full self-end break-words rounded-2xl rounded-tr-[4px] bg-white px-2.5 py-1.5 text-right text-[10.5px] font-bold leading-snug text-[#171323] shadow-md">
-              <svg
-                viewBox="0 0 10 10"
-                aria-hidden="true"
-                className="absolute -right-[5px] top-0 h-2.5 w-2.5 fill-white"
-              >
-                <path d="M0,0 L10,0 C6,2 2,5 0,10 Z" />
-              </svg>
-              <span>&ldquo;{silence.comebackText}&rdquo;</span>
-              <span className="ml-1 whitespace-nowrap text-[9.5px] font-semibold text-[#C92F8C]">
-                — {senderName}
-              </span>
-            </div>
+            {silence.comebackText ? (
+              <div className="relative mt-3 w-full rounded-2xl rounded-tr-[4px] bg-white px-2.5 py-2 text-right text-[10.5px] font-bold leading-snug text-[#171323] shadow-md">
+                <svg
+                  viewBox="0 0 10 10"
+                  aria-hidden="true"
+                  className="absolute -right-[5px] top-0 h-2.5 w-2.5 fill-white"
+                >
+                  <path d="M0,0 L10,0 C6,2 2,5 0,10 Z" />
+                </svg>
+                <p className="line-clamp-3 break-words">&ldquo;{silence.comebackText}&rdquo;</p>
+                <p className="mt-1 truncate text-[9px] font-bold text-[#C92F8C]">
+                  — {senderName}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-3 rounded-2xl bg-white/18 px-2.5 py-2 text-right">
+                <p className="text-[11px] font-bold leading-tight text-white">
+                  Chat resumed
+                </p>
+                <p className="mt-0.5 truncate text-[9.5px] font-semibold text-white/80">
+                  by {senderName}
+                </p>
+              </div>
+            )}
           </motion.div>
         </div>
       </motion.div>

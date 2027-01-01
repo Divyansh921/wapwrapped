@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wapwrapped-offline-v1';
+const CACHE_NAME = 'wapwrapped-offline-v3';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -35,21 +35,35 @@ self.addEventListener('fetch', (event) => {
 
   if (!isSameOrigin && !isFontAsset) return;
 
-  // Navigation requests: network first with offline cached app shell fallback
-  if (request.mode === 'navigate') {
+  // Same-origin app shell & hashed bundles: network-first so updates arrive immediately,
+  // with full offline cache fallback when Airplane Mode is ON.
+  if (isSameOrigin) {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone));
+          if (response && response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(request, clone);
+              if (request.mode === 'navigate') {
+                cache.put('/index.html', response.clone());
+              }
+            });
+          }
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(() =>
+          caches.match(request).then((cached) => {
+            if (cached) return cached;
+            if (request.mode === 'navigate') return caches.match('/index.html');
+            return undefined;
+          })
+        )
     );
     return;
   }
 
-  // Static assets & fonts: cache-first, populate cache on first network hit
+  // External Google Fonts: cache-first with offline fallback
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
