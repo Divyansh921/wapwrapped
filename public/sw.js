@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wapwrapped-offline-v17';
+const CACHE_NAME = 'wapwrapped-offline-v18';
 const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {
